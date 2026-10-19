@@ -1,2 +1,6 @@
 .env
 node_modules/
+solver/fast
+solver/*.log
+solver/*.json
+www/

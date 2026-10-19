@@ -11,7 +11,8 @@
 // ============================================================
 
 // ⚠️ Только ПУБЛИЧНЫЙ anon / publishable ключ. НИКОГДА не service_role.
-const SB_URL = 'https://cxhpcmgtvuhxhqhjryth.supabase.co';
+const WEB_URL = 'https://markovluka-prog.github.io/Path-Connect/';
+const SB_URL ='https://cxhpcmgtvuhxhqhjryth.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN4aHBjbWd0dnVoeGhxaGpyeXRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODMyNDMsImV4cCI6MjA5NjA1OTI0M30.o_nSHWRHJb1SU8JBE7p_154hLPwpt7yYo9uPdkArr-E';
 
 const TURN_MS = 15000;      // время на ход
@@ -209,8 +210,12 @@ panel.addEventListener('click', e => {
       if (myColor && oppPresent && !over && netMoves.length && !confirm('Выйти из партии?')) return;
       leaveOnline(); toast('Вы вышли из игры'); break;
     case 'copy': {
-      const link = location.origin + location.pathname + '?room=' + roomCode;
-      navigator.clipboard?.writeText(link).then(() => toast('📋 Ссылка скопирована'), () => prompt('Ссылка на комнату:', link));
+      // В iOS-приложении адрес страницы — capacitor://localhost, поэтому ссылка ведёт на веб-версию.
+      const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : WEB_URL;
+      const link = base + '?room=' + roomCode;
+      const copy = () => navigator.clipboard?.writeText(link).then(() => toast('📋 Ссылка скопирована'), () => prompt('Ссылка на комнату:', link));
+      if (navigator.share) navigator.share({ text: 'Сыграем в Path Connect? Код комнаты: ' + roomCode, url: link }).catch(e => { if (e?.name !== 'AbortError') copy(); });
+      else copy();
       break;
     }
   }

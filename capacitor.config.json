@@ -1,0 +1,11 @@
+{
+  "appId": "com.markovluka.pathconnect",
+  "appName": "Path Connect",
+  "webDir": "www",
+  "backgroundColor": "#0f0f1a",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f0f1a",
+    "scrollEnabled": false
+  }
+}

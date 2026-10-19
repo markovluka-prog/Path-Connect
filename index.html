@@ -2,16 +2,21 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Path Connect</title>
 <style>
   :root {
     --bg: #0f0f1a; --surface: #1e1e2f; --surface-hover: #2b2b40;
     --primary: #ff4a4a; --secondary: #4a9eff; --accent: #a6e3a1;
     --text: #cdd6f4; --text-muted: #7f849c; --border: #313244;
+    --cell: 42px; --gap: 4px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  html, body { overscroll-behavior: none; touch-action: manipulation; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
   .container { background: var(--surface); padding: 24px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 100%; }
   h1 { font-size: 24px; font-weight: 600; text-transform: uppercase; background: linear-gradient(45deg, var(--primary), #9b51e0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
 
@@ -31,16 +36,16 @@
   .tool span { font-size: 11px; opacity: 0.6; }
 
   .grid-wrapper { position: relative; padding: 6px; background: rgba(0,0,0,0.2); border-radius: 12px; }
-  .grid { display: grid; grid-template-columns: repeat(10, 42px); grid-template-rows: repeat(10, 42px); gap: 4px; }
-  .cell { width: 42px; height: 42px; background: var(--surface); border: 1px solid rgba(255,255,255,0.03); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-  .cell:hover:not(.flag):not(.filled) { background: var(--surface-hover); transform: scale(1.05); z-index: 2; }
+  .grid { display: grid; grid-template-columns: repeat(10, var(--cell)); grid-template-rows: repeat(10, var(--cell)); gap: var(--gap); }
+  .cell { width: var(--cell); height: var(--cell); background: var(--surface); border: 1px solid rgba(255,255,255,0.03); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  @media (hover: hover) { .cell:hover:not(.flag):not(.filled) { background: var(--surface-hover); transform: scale(1.05); z-index: 2; } }
   .cell.preview { box-shadow: inset 0 0 0 2px var(--accent); background: rgba(166,227,161,0.05); }
   .cell.badpreview { box-shadow: inset 0 0 0 2px var(--primary); background: rgba(255,74,74,0.05); }
 
   .cell.flag { cursor: default; animation: pulse 2s infinite alternate; }
   .cell.flag-red { background: linear-gradient(135deg, #ff4a4a, #b32424); box-shadow: 0 0 15px rgba(255,74,74,0.4); }
   .cell.flag-blue { background: linear-gradient(135deg, #4a9eff, #1a66b3); box-shadow: 0 0 15px rgba(74,158,255,0.4); }
-  .cell svg { width: 28px; height: 28px; animation: spawn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+  .cell svg { width: calc(var(--cell) * 0.66); height: calc(var(--cell) * 0.66); animation: spawn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
 
   .reset { background: transparent; border: 2px solid var(--border); color: var(--text); padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; }
   .reset:hover { background: var(--border); border-color: var(--text-muted); }
@@ -73,7 +78,18 @@
   @keyframes winPop { 0% { transform: scale(1); } 50% { transform: scale(1.18); box-shadow: 0 0 16px rgba(255,255,255,0.35); } 100% { transform: scale(1); box-shadow: 0 0 8px rgba(255,255,255,0.15); } }
   @keyframes spawn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(0.96); opacity: 0.9; } }
-  @media (max-width: 480px) { .grid { grid-template-columns: repeat(10, 32px); grid-template-rows: repeat(10, 32px); gap: 3px; } .cell { width: 32px; height: 32px; } .cell svg { width: 22px; height: 22px; } }
+  .rotate-btn { background: var(--border); color: var(--text); border: none; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: -8px; }
+  .rotate-btn[hidden] { display: none; }
+  /* Телефон: клетка подстраивается под ширину экрана, учитываем вырез/закругления (safe area). */
+  @media (max-width: 520px) {
+    :root { --gap: 3px; --cell: min(42px, calc((100vw - 83px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 10)); }
+    body { min-height: 100dvh; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+    .container { width: 100%; padding: 14px; gap: 12px; }
+    h1 { font-size: 20px; }
+    .menu-panel { flex-wrap: wrap; gap: 6px; }
+    .tool { padding: 8px 4px; font-size: 13px; }
+    #status { font-size: 16px; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -94,6 +110,7 @@
     <button class="tool" data-tool="wall">🧱 Стена <span id="wall-count">1 доступна</span></button>
   </div>
   <div class="hint" id="hint"></div>
+  <button class="rotate-btn" id="rotateBtn" hidden>↻ Повернуть стену</button>
   <div class="grid-wrapper"><div class="grid" id="grid"></div></div>
   <button class="reset" id="reset">Перезапустить матч</button>
 </div>
@@ -138,6 +155,19 @@
     const statusEl = document.getElementById('status');
     const hintEl = document.getElementById('hint');
     const toolBtns = [...document.querySelectorAll('.tool')];
+    const rotateBtn = document.getElementById('rotateBtn');
+    const isTouch = matchMedia('(hover: none)').matches;
+    let pendingWall = null;
+
+    // Вибрация в iOS-приложении (Capacitor Haptics); в браузере — ничего.
+    const Haptics = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.registerPlugin('Haptics') : null;
+    function haptic(kind){
+      if (!Haptics) return;
+      const p = kind === 'win' ? Haptics.notification({ type: 'SUCCESS' })
+              : kind === 'lose' ? Haptics.notification({ type: 'ERROR' })
+              : Haptics.impact({ style: 'LIGHT' });
+      p?.catch?.(() => {});
+    }
 
     const RED_FLAG = 11, BLUE_FLAG = 88;
     const flags = { [RED_FLAG]: 'red', [BLUE_FLAG]: 'blue' };
@@ -335,9 +365,10 @@
     }
 
     function updateStatus(){
-      if (over) return;
       const isBotTurn = (gameMode === 'ai' && current === 'blue');
-      const name = current === 'red' ? 'Красный (Вы)' : (isBotTurn ? 'ИИ вычисляет оптимальный ход...' : 'Синий');
+      rotateBtn.hidden = over || tool !== 'wall' || isBotTurn;
+      if (over) return;
+      const name = current === 'red' ? (gameMode === 'ai' ? 'Красный (Вы)' : 'Красный') : (isBotTurn ? 'ИИ вычисляет оптимальный ход...' : 'Синий');
       statusEl.innerHTML = `<span class="dot" style="color:${COLORS[current]}; background:${COLORS[current]}"></span> ${name}`;
       document.getElementById('star-count').textContent = used[current].star ? 'Использовано' : '1 доступна';
       document.getElementById('wall-count').textContent = used[current].wall ? 'Использовано' : '1 доступна (3кл)';
@@ -348,7 +379,7 @@
         if (b.dataset.tool === 'normal') b.disabled = isBotTurn;
       });
       if (isBotTurn) hintEl.textContent = 'ИИ просчитывает партию наперёд...';
-      else if (tool === 'wall') hintEl.textContent = 'Стена (3 клетки). [R] для разворота';
+      else if (tool === 'wall') hintEl.textContent = isTouch ? 'Стена (3 клетки): тап — показать, второй тап — поставить' : 'Стена (3 клетки). [R] для разворота';
       else hintEl.textContent = gameMode === 'ai' ? 'Идеальный режим: обыграть ИИ невозможно.' : 'Ваш ход.';
     }
 
@@ -406,7 +437,7 @@
       over = true; winPlayer = player; winPath = findWinPath(player);
       const name = player === 'red' ? 'Красный' : 'Синий';
       statusEl.innerHTML = `<span class="dot" style="background:${COLORS[player]}"></span> Победил ${name}! 🎉`;
-      hintEl.textContent = ''; clearPreview(); drawWinLine();
+      hintEl.textContent = ''; clearPreview(); rotateBtn.hidden = true; drawWinLine(); haptic('win');
     }
 
     // Победа по запиранию: player — победитель, lockedPlayers — кто заперт.
@@ -418,11 +449,12 @@
       const whom = lockedPlayers.length === 2 ? 'обоих' : lockedPlayers[0] === loser ? 'сам себя' : ACC[lockedPlayers[0]];
       statusEl.innerHTML = `<span class="dot" style="background:${COLORS[player]}"></span> Победил ${NAME[player]}! 🔒`;
       hintEl.textContent = `${NAME[loser]} запер ${whom} — запирать нельзя, это поражение.`;
-      clearPreview();
+      clearPreview(); rotateBtn.hidden = true; haptic('lose');
       for (const p of lockedPlayers) grid.children[p === 'red' ? RED_FLAG : BLUE_FLAG].classList.add('locked-flag');
     }
 
     function finishTurn(){
+      haptic('move');
       if (checkWin(current)){ declareWin(current); return; }
 
       // Проверка запертости: если ход запер хоть кого-то — ходивший проигрывает.
@@ -751,22 +783,35 @@
       if (over || (gameMode === 'ai' && current === 'blue')) return;
       if (b.dataset.tool === 'star' && used[current].star) return;
       if (b.dataset.tool === 'wall' && used[current].wall) return;
-      tool = b.dataset.tool; clearPreview(); updateStatus();
+      tool = b.dataset.tool; pendingWall = null; clearPreview(); updateStatus();
     }));
-    document.addEventListener('keydown', e => {
-      if (['r','R','к','К'].includes(e.key) && tool === 'wall'){ wallDir = wallDir === 'h' ? 'v' : 'h'; clearPreview(); updateStatus(); }
-    });
+    function rotateWall(){
+      if (tool !== 'wall') return;
+      wallDir = wallDir === 'h' ? 'v' : 'h'; clearPreview();
+      if (pendingWall !== null) onEnter(pendingWall);
+      updateStatus();
+    }
+    rotateBtn.addEventListener('click', rotateWall);
+    document.addEventListener('keydown', e => { if (['r','R','к','К'].includes(e.key)) rotateWall(); });
+
+    // Тап по клетке. На тач-экране нет наведения, поэтому стена ставится
+    // в два тапа: первый показывает превью, второй (по той же клетке) — ставит.
+    // Это UI-слой поверх onClick: сетевые ходы идут напрямую в onClick.
+    function onCellTap(i){
+      if (isTouch && tool === 'wall' && pendingWall !== i){ pendingWall = i; clearPreview(); onEnter(i); return; }
+      pendingWall = null; onClick(i);
+    }
 
     function build(){
       grid.innerHTML = ''; board = new Array(100).fill(null);
-      current = 'red'; over = false; tool = 'normal'; wallDir = 'h';
+      current = 'red'; over = false; tool = 'normal'; wallDir = 'h'; pendingWall = null;
       used = { red: {star:false, wall:false}, blue: {star:false, wall:false} };
       winPath = null; winPlayer = null;
       const oldLine = grid.parentElement.querySelector('.win-line'); if (oldLine) oldLine.remove();
       for (let i=0; i<100; i++){
         const cell = document.createElement('div'); cell.className = 'cell';
         if (flags[i]) cell.classList.add('flag', flags[i] === 'red' ? 'flag-red' : 'flag-blue');
-        else { cell.addEventListener('click', () => onClick(i)); cell.addEventListener('mouseenter', () => onEnter(i)); cell.addEventListener('mouseleave', clearPreview); }
+        else { cell.addEventListener('click', () => onCellTap(i)); cell.addEventListener('mouseenter', () => onEnter(i)); cell.addEventListener('mouseleave', clearPreview); }
         grid.appendChild(cell);
       }
       updateStatus();
@@ -782,7 +827,7 @@
 
     build();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase.min.js"></script>
 <script src="online.js"></script>
 </body>
 </html>

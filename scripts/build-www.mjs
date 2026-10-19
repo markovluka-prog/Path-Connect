@@ -1,0 +1,7 @@
+// Собирает www/ для Capacitor: только файлы игры, без .env, solver/ и прочего.
+import { rmSync, mkdirSync, cpSync } from 'node:fs';
+const FILES = ['index.html', 'online.js', 'vendor'];
+rmSync('www', { recursive: true, force: true });
+mkdirSync('www');
+for (const f of FILES) cpSync(f, `www/${f}`, { recursive: true });
+console.log('www/ собран:', FILES.join(', '));

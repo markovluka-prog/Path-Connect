@@ -1,0 +1,21 @@
+{
+  "name": "path-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Path Connect — настольная игра на соединение флагов (iOS через Capacitor)",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#0f0f1a' --splashBackgroundColor '#0f0f1a' --iconBackgroundColorDark '#0f0f1a' --splashBackgroundColorDark '#0f0f1a'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.6.9",
+    "@capacitor/haptics": "^7.0.5",
+    "@capacitor/ios": "^7.6.9"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.9"
+  }
+}
