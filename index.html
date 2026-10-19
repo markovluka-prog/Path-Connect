@@ -62,6 +62,15 @@
   .modal .close:hover { filter: brightness(1.08); }
   .legend-icon { display: inline-block; width: 18px; text-align: center; }
 
+  .win-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+  .win-line polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .win-line .glow { stroke-width: 12; opacity: 0.45; filter: blur(4px); }
+  .win-line .core { stroke: #fff; stroke-width: 4; }
+  .cell.win-cell { animation: winPop 0.4s ease-out both; }
+  .cell.flag.locked-flag { animation: none; filter: grayscale(0.85) brightness(0.6); position: relative; }
+  .cell.flag.locked-flag::after { content: '🔒'; font-size: 20px; animation: spawn 0.3s ease-out both; }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  @keyframes winPop { 0% { transform: scale(1); } 50% { transform: scale(1.18); box-shadow: 0 0 16px rgba(255,255,255,0.35); } 100% { transform: scale(1); box-shadow: 0 0 8px rgba(255,255,255,0.15); } }
   @keyframes spawn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(0.96); opacity: 0.9; } }
   @media (max-width: 480px) { .grid { grid-template-columns: repeat(10, 32px); grid-template-rows: repeat(10, 32px); gap: 3px; } .cell { width: 32px; height: 32px; } .cell svg { width: 22px; height: 22px; } }
@@ -104,6 +113,7 @@
       <li>Свои фигуры считаются связанными, если стоят <b>рядом по горизонтали или вертикали</b>.</li>
       <li>По <b>диагонали</b> связь работает только через <b>звезду</b> (хотя бы одна из двух соседних клеток — звезда).</li>
       <li>Цепочка засчитана, когда она непрерывно тянется от одного флага до другого.</li>
+      <li>🔒 <b>Запирать нельзя:</b> если после вашего хода кто-то (соперник или вы сами) уже не может соединить флаги даже со звездой — вы сразу проигрываете. Мешать можно, перекрывать наглухо — нет.</li>
     </ul>
 
     <h3>Фигуры</h3>
@@ -171,17 +181,42 @@
       return false;
     }
 
-    function checkWin(player, customBoard = board){
+    // Кратчайшая цепочка своих фигур от своего флага к чужому (массив клеток) или null.
+    function findWinPath(player, customBoard = board){
       const START_FLAG = player === 'red' ? RED_FLAG : BLUE_FLAG;
       const END_FLAG = player === 'red' ? BLUE_FLAG : RED_FLAG;
       const start = [];
       for (let i=0; i<100; i++) if (customBoard[i] && customBoard[i].owner === player && touchesFlag(i, START_FLAG, customBoard)) start.push(i);
-      if (!start.length) return false;
-      const visited = new Set(start), queue = [...start];
+      if (!start.length) return null;
+      const parent = new Map(start.map(s => [s, -1])), queue = [...start];
       while (queue.length){
         const cur = queue.shift();
-        if (touchesFlag(cur, END_FLAG, customBoard)) return true;
-        for (const n of linkedNeighbors(cur, player, customBoard)) if (!visited.has(n)) { visited.add(n); queue.push(n); }
+        if (touchesFlag(cur, END_FLAG, customBoard)){
+          const path = [];
+          for (let c = cur; c !== -1; c = parent.get(c)) path.unshift(c);
+          return path;
+        }
+        for (const n of linkedNeighbors(cur, player, customBoard)) if (!parent.has(n)) { parent.set(n, cur); queue.push(n); }
+      }
+      return null;
+    }
+
+    function checkWin(player, customBoard = board){ return findWinPath(player, customBoard) !== null; }
+
+    // ТОЧНАЯ ПРОВЕРКА «ЗАПЕРТОСТИ»: может ли игрок ещё хоть когда-нибудь
+    // соединить флаги? Лучший случай для него — все пустые клетки его,
+    // плюс (если звезда не потрачена) одна звезда в любой пустой клетке.
+    // Учитывает реальное правило звезды (одна на партию), в отличие от
+    // connectionCost, который считает звездой любую пустую клетку.
+    function canStillConnect(player, customBoard = board, starLeft = !used[player].star){
+      const b = customBoard.map((p, i) => p || (flags[i] ? null : { owner: player, type: 'normal' }));
+      if (checkWin(player, b)) return true;
+      if (!starLeft) return false;
+      for (let i = 0; i < 100; i++){
+        if (customBoard[i] || flags[i]) continue;
+        b[i] = { owner: player, type: 'star' };
+        if (checkWin(player, b)) return true;
+        b[i] = { owner: player, type: 'normal' };
       }
       return false;
     }
@@ -280,31 +315,6 @@
       return Infinity;
     }
 
-    // Уязвимость пути к «запиранию»: сколько существует пустых клеток,
-    // перекрытие ЛЮБОЙ из которых соперником полностью убивает соединение
-    // игрока (бутылочные горлышки). Чем больше таких клеток — тем легче
-    // запереть игрока. Оцениваем только клетки вблизи кратчайшего пути,
-    // чтобы не перебирать всю доску. Возвращает счётчик «одиночных точек отказа».
-    function pathVulnerability(player, customBoard = board) {
-      if (connectionCost(player, customBoard) === Infinity) return 999;
-      // Кандидаты: клетки кратчайшего пути + их соседи.
-      const near = new Set();
-      for (const c of getShortestPathMissingCells(player, customBoard)) {
-        near.add(c);
-        for (const n of orthNeighbors(c)) if (!customBoard[n] && !flags[n]) near.add(n);
-      }
-      let chokepoints = 0;
-      const enemy = player === 'red' ? 'blue' : 'red';
-      for (const cell of near) {
-        if (customBoard[cell] || flags[cell]) continue;
-        const prev = customBoard[cell];
-        customBoard[cell] = { owner: enemy, type: 'normal' };
-        if (connectionCost(player, customBoard) === Infinity) chokepoints++;
-        customBoard[cell] = prev;
-      }
-      return chokepoints;
-    }
-
     function wallCells(i, dir = wallDir, customBoard = board){
       const [r,c] = rc(i); const cells = [];
       for (let k=0; k<3; k++){
@@ -359,17 +369,68 @@
       else cell.innerHTML = p.owner === 'red' ? circleSVG() : crossSVG();
     }
 
+    // Анимация победы: линия идёт от своего флага через цепочку к чужому.
+    let winPath = null, winPlayer = null;
+    function cellCenter(i, wrapRect){
+      const r = grid.children[i].getBoundingClientRect();
+      return [r.left - wrapRect.left + r.width / 2, r.top - wrapRect.top + r.height / 2];
+    }
+    function drawWinLine(animate = true){
+      if (!winPath) return;
+      const wrap = grid.parentElement, wrapRect = wrap.getBoundingClientRect();
+      const startFlag = winPlayer === 'red' ? RED_FLAG : BLUE_FLAG;
+      const endFlag = winPlayer === 'red' ? BLUE_FLAG : RED_FLAG;
+      const pts = [startFlag, ...winPath, endFlag].map(i => cellCenter(i, wrapRect));
+      let len = 0;
+      for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k-1][0], pts[k][1] - pts[k-1][1]);
+      let svg = wrap.querySelector('.win-line');
+      if (!svg){ svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.classList.add('win-line'); wrap.appendChild(svg); }
+      svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+      const d = pts.map(p => p.join(',')).join(' ');
+      svg.innerHTML = `<polyline class="glow" points="${d}" stroke="${COLORS[winPlayer]}"/><polyline class="core" points="${d}"/>`;
+      const dur = Math.min(2.5, 0.35 + winPath.length * 0.12);
+      svg.querySelectorAll('polyline').forEach(pl => {
+        pl.style.strokeDasharray = len;
+        pl.style.strokeDashoffset = animate ? len : 0;
+        if (animate) pl.style.animation = `drawLine ${dur}s ease-in-out forwards`;
+      });
+      if (animate) winPath.forEach((c, k) => {
+        const cell = grid.children[c];
+        cell.style.animationDelay = `${(k + 1) / (winPath.length + 1) * dur}s`;
+        cell.classList.add('win-cell');
+      });
+    }
+    window.addEventListener('resize', () => drawWinLine(false));
+
+    function declareWin(player){
+      over = true; winPlayer = player; winPath = findWinPath(player);
+      const name = player === 'red' ? 'Красный' : 'Синий';
+      statusEl.innerHTML = `<span class="dot" style="background:${COLORS[player]}"></span> Победил ${name}! 🎉`;
+      hintEl.textContent = ''; clearPreview(); drawWinLine();
+    }
+
+    // Победа по запиранию: player — победитель, lockedPlayers — кто заперт.
+    // Проигрывает тот, кто сделал запирающий ход (даже если запер сам себя).
+    function declareLockWin(player, lockedPlayers){
+      over = true;
+      const NAME = { red: 'Красный', blue: 'Синий' }, ACC = { red: 'Красного', blue: 'Синего' };
+      const loser = player === 'red' ? 'blue' : 'red';
+      const whom = lockedPlayers.length === 2 ? 'обоих' : lockedPlayers[0] === loser ? 'сам себя' : ACC[lockedPlayers[0]];
+      statusEl.innerHTML = `<span class="dot" style="background:${COLORS[player]}"></span> Победил ${NAME[player]}! 🔒`;
+      hintEl.textContent = `${NAME[loser]} запер ${whom} — запирать нельзя, это поражение.`;
+      clearPreview();
+      for (const p of lockedPlayers) grid.children[p === 'red' ? RED_FLAG : BLUE_FLAG].classList.add('locked-flag');
+    }
+
     function finishTurn(){
-      if (checkWin(current)){
-        over = true; const name = current === 'red' ? 'Красный' : 'Синий';
-        statusEl.innerHTML = `<span class="dot" style="background:${COLORS[current]}"></span> Победил ${name}! 🎉`;
-        hintEl.textContent = ''; return;
-      }
-      // Ничья только если больше некуда ходить И никто не может соединиться.
-      // Пока есть свободные клетки — партия продолжается.
+      if (checkWin(current)){ declareWin(current); return; }
+
+      // Проверка запертости: если ход запер хоть кого-то — ходивший проигрывает.
+      const lockedPlayers = ['red', 'blue'].filter(p => !canStillConnect(p));
+      if (lockedPlayers.length) { declareLockWin(current === 'red' ? 'blue' : 'red', lockedPlayers); return; }
       let hasFree = false;
       for (let i = 0; i < 100; i++) { if (!board[i] && !flags[i]) { hasFree = true; break; } }
-      if (!hasFree && getPathDistance('red') === Infinity && getPathDistance('blue') === Infinity) {
+      if (!hasFree) {
         over = true; statusEl.textContent = 'Ничья! Доска заполнена.'; hintEl.textContent = ''; return;
       }
       current = current === 'red' ? 'blue' : 'red'; tool = 'normal'; updateStatus();
@@ -451,12 +512,18 @@
       // Небольшой линейный член — тай-брейк по абсолютной разнице.
       s += (red - blue) * 8;
 
-      // ЖИВУЧЕСТЬ ПУТИ: штраф за то, что СВОЙ путь легко запереть
-      // (много бутылочных горлышек), и бонус за уязвимость пути врага.
-      // Заставляет ИИ держать несколько маршрутов и не давать себя «обвести».
-      if (blue !== Infinity && blue <= 8) s -= pathVulnerability('blue', b) * 150;
-      if (red !== Infinity && red <= 8) s += pathVulnerability('red', b) * 100;
       return s;
+    }
+
+    // Запер ли кто-то кого-то на доске b (по правилам — проигрыш ходившего).
+    // Быстрая версия для поиска: connectionCost считает звездой любую пустую
+    // клетку, поэтому Infinity здесь = заперт наверняка.
+    function locksFast(b) {
+      return connectionCost('red', b) === Infinity || connectionCost('blue', b) === Infinity;
+    }
+    // Точная версия (учитывает одну звезду на партию) — для реального хода ИИ.
+    function locksExact(b) {
+      return !canStillConnect('red', b) || !canStillConnect('blue', b);
     }
 
     // Список кандидатов-ходов (только клетки на/у кратчайших путей —
@@ -528,11 +595,9 @@
           if (Date.now() > searchDeadline) break; // выходим по бюджету времени
           const prev = b[cell];
           b[cell] = { owner: 'blue', type: 'normal' };
-          // Не рассматриваем самоблок (если это не победа).
-          // ВАЖНО: connectionCost учитывает звёзды/диагонали — в отличие от
-          // getPathDistance, который считал бы путь перекрытым ошибочно.
-          const ok = checkWin('blue', b) || connectionCost('blue', b) !== Infinity;
-          const val = ok ? minimax(b, depth - 1, 'red', alpha, beta) : -Infinity;
+          // Запирающий ход (кого угодно) = проигрыш синего, если это не победа.
+          const ok = checkWin('blue', b) || !locksFast(b);
+          const val = ok ? minimax(b, depth - 1, 'red', alpha, beta) : -100000 + (12 - depth);
           b[cell] = prev;
           if (val > best) best = val;
           if (best > alpha) alpha = best;
@@ -545,7 +610,8 @@
           if (Date.now() > searchDeadline) break; // выходим по бюджету времени
           const prev = b[cell];
           b[cell] = { owner: 'red', type: 'normal' };
-          const val = minimax(b, depth - 1, 'blue', alpha, beta);
+          // Красный, запирающий кого-то, проигрывает.
+          const val = (!checkWin('red', b) && locksFast(b)) ? 100000 - (12 - depth) : minimax(b, depth - 1, 'blue', alpha, beta);
           b[cell] = prev;
           if (val < best) best = val;
           if (best < beta) beta = best;
@@ -567,19 +633,25 @@
         renderCell(bMissing[0]); finishTurn(); return;
       }
 
-      // 2) Красный выигрывает следующим ходом — обязательно блокируем узкое место.
+      // 2) Красный выигрывает следующим ходом — блокируем узкое место,
+      //    но НЕ запираем его наглухо (это проигрыш синего).
       if (connectionCost('red') <= 1) {
-        let bestBlock = -1, bestAfter = -Infinity;
+        const blocks = [];
         for (const cell of freeCells) {
           board[cell] = { owner: 'blue', type: 'normal' };
-          if (connectionCost('blue', board) !== Infinity) { // не перекрываем себя
-            const after = connectionCost('red', board);
-            const val = after === Infinity ? 1e9 : after;
-            if (val > bestAfter) { bestAfter = val; bestBlock = cell; }
-          }
+          if (!locksFast(board)) blocks.push({ cell, after: connectionCost('red', board) });
           board[cell] = null;
         }
-        if (bestBlock !== -1 && bestAfter >= 2) {
+        blocks.sort((a, c) => c.after - a.after);
+        let bestBlock = -1, bestAfter = -Infinity;
+        for (const { cell, after } of blocks) {
+          if (after < 2) break;
+          board[cell] = { owner: 'blue', type: 'normal' };
+          const bad = locksExact(board);
+          board[cell] = null;
+          if (!bad) { bestBlock = cell; bestAfter = after; break; }
+        }
+        if (bestBlock !== -1) {
           board[bestBlock] = { owner: 'blue', type: 'normal' };
           renderCell(bestBlock); finishTurn(); return;
         }
@@ -603,7 +675,7 @@
         for (const cell of rootCells) {
           const prev = board[cell];
           board[cell] = { owner: 'blue', type: 'normal' };
-          const ok = checkWin('blue', board) || connectionCost('blue', board) !== Infinity;
+          const ok = checkWin('blue', board) || !locksExact(board);
           const val = ok ? minimax(board, depth - 1, 'red', -Infinity, Infinity) : -Infinity;
           board[cell] = prev;
           if (val > dBest) { dBest = val; dMove = { cell, type: 'normal' }; }
@@ -620,9 +692,11 @@
         if (!used.blue.star && diagNeighbors(cell).some(n => board[n] && board[n].owner === 'blue')) {
           const prev = board[cell];
           board[cell] = { owner: 'blue', type: 'star' };
-          if (checkWin('blue', board) || connectionCost('blue', board) !== Infinity) {
+          used.blue.star = true; // звезда потрачена — точная проверка без неё
+          if (checkWin('blue', board) || !locksExact(board)) {
             consider(evaluate(board) + 5, { cell, type: 'star' });
           }
+          used.blue.star = false;
           board[cell] = prev;
         }
       }
@@ -638,7 +712,7 @@
             if (!wcells) continue;
             const backup = wcells.map(c => board[c]);
             wcells.forEach(c => board[c] = { owner: 'blue', type: 'wall' });
-            if (connectionCost('blue', board) !== Infinity) {
+            if (checkWin('blue', board) || !locksExact(board)) {
               consider(evaluate(board) - 20, { cell, type: 'wall', dir });
             }
             wcells.forEach((c, k) => board[c] = backup[k]);
@@ -664,8 +738,9 @@
           renderCell(bestMove.cell);
         }
       } else {
-        // Резерв: продвигаемся по собственному кратчайшему пути.
-        const target = bMissing.length ? bMissing[0] : freeCells[0];
+        // Резерв: свой кратчайший путь, иначе любая клетка, которая никого не запирает.
+        const safe = c => { board[c] = { owner: 'blue', type: 'normal' }; const ok = checkWin('blue') || !locksExact(board); board[c] = null; return ok; };
+        const target = [...bMissing, ...freeCells].find(safe) ?? freeCells[0];
         board[target] = { owner: 'blue', type: 'normal' };
         renderCell(target);
       }
@@ -686,6 +761,8 @@
       grid.innerHTML = ''; board = new Array(100).fill(null);
       current = 'red'; over = false; tool = 'normal'; wallDir = 'h';
       used = { red: {star:false, wall:false}, blue: {star:false, wall:false} };
+      winPath = null; winPlayer = null;
+      const oldLine = grid.parentElement.querySelector('.win-line'); if (oldLine) oldLine.remove();
       for (let i=0; i<100; i++){
         const cell = document.createElement('div'); cell.className = 'cell';
         if (flags[i]) cell.classList.add('flag', flags[i] === 'red' ? 'flag-red' : 'flag-blue');
@@ -705,5 +782,7 @@
 
     build();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="online.js"></script>
 </body>
 </html>
