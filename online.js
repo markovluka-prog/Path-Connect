@@ -59,7 +59,7 @@ css.textContent = `
   .lobby-card small { font-size: 12px; color: var(--text-muted); }
 
   .join-row { display: flex; gap: 8px; }
-  .join-row input { flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 10px; padding: 10px; font-size: 18px; font-weight: 800; letter-spacing: 6px; text-align: center; text-transform: uppercase; user-select: text; transition: border-color .15s; }
+  .join-row input { flex: 1; min-width: 0; background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 10px; padding: 10px; font-size: 18px; font-weight: 800; letter-spacing: 6px; text-align: center; text-transform: uppercase; user-select: text; -webkit-user-select: text; touch-action: manipulation; transition: border-color .15s; }
   .join-row input::placeholder { letter-spacing: 3px; font-weight: 600; color: var(--text-muted); }
   .join-row input:focus { outline: none; border-color: var(--accent); }
   .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: filter .15s, background .15s; }
@@ -100,7 +100,7 @@ css.textContent = `
   .room-row .left { display: flex; align-items: center; gap: 8px; }
   .online-err { color: #ff8080; font-size: 13px; text-align: center; background: rgba(255,74,74,.08); border-radius: 8px; padding: 8px; }
 
-  .pc-toast { position: fixed; top: 18px; left: 50%; transform: translate(-50%, -16px); opacity: 0; pointer-events: none; background: #2b2b40; color: var(--text); border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: opacity .25s, transform .25s; z-index: 200; max-width: calc(100% - 32px); text-align: center; }
+  .pc-toast { position: fixed; top: max(18px, calc(env(safe-area-inset-top) + 8px)); left: 50%; transform: translate(-50%, -16px); opacity: 0; pointer-events: none; background: #2b2b40; color: var(--text); border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: opacity .25s, transform .25s; z-index: 200; max-width: calc(100% - 32px); text-align: center; }
   .pc-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 480px) {
@@ -168,11 +168,13 @@ function renderPanel(){
         <button class="lobby-card" data-a="create"><span class="ic">➕</span><b>Создать комнату</b><small>Код для друга</small></button>
       </div>
       <div class="join-row">
-        <input id="roomInput" maxlength="4" placeholder="КОД" autocomplete="off">
+        <input id="roomInput" maxlength="4" placeholder="КОД" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
         <button class="btn btn-accent" data-a="join">Войти →</button>
       </div>${err}`;
     const inp = panel.querySelector('#roomInput');
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') joinByInput(); });
+    // Экранная клавиатура iPad: после её появления держим поле ввода в видимой части.
+    inp.addEventListener('focus', () => { if (matchMedia('(pointer: coarse)').matches) setTimeout(() => inp.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); });
   }
 }
 
