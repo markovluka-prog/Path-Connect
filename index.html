@@ -123,7 +123,7 @@
   </div>
   <div class="menu-panel">
     <button class="mode-btn active" onclick="setMode('pvp')">👥 1 на 1</button>
-    <button class="mode-btn" onclick="setMode('ai')">🧠 ИИ Perfect Engine</button>
+    <button class="mode-btn" onclick="setMode('ai')">🧠 Против ИИ</button>
   </div>
   <div id="status"></div>
   <div class="tools">
@@ -165,7 +165,7 @@
     <h3>Режимы</h3>
     <ul>
       <li><b>👥 1 на 1</b> — двое за одним экраном.</li>
-      <li><b>🧠 ИИ Perfect Engine</b> — вы играете красным против ИИ. Обыграть его очень трудно: он просчитывает партию наперёд, защищает свой путь и не даёт себя запереть.</li>
+      <li><b>🧠 Против ИИ</b> — вы играете красным против ИИ. ИИ ищет все кратчайшие пути (свои и ваши, со звездой и стеной), не ходит туда, где запер бы кого-то, и выбирает ход по весам: блок вашего пути и развитие своего.</li>
     </ul>
 
     <button class="close" id="rulesClose">Понятно, играем!</button>
@@ -258,8 +258,7 @@
     // ТОЧНАЯ ПРОВЕРКА «ЗАПЕРТОСТИ»: может ли игрок ещё хоть когда-нибудь
     // соединить флаги? Лучший случай для него — все пустые клетки его,
     // плюс (если звезда не потрачена) одна звезда в любой пустой клетке.
-    // Учитывает реальное правило звезды (одна на партию), в отличие от
-    // connectionCost, который считает звездой любую пустую клетку.
+    // Учитывает реальное правило звезды (одна на партию).
     function canStillConnect(player, customBoard = board, starLeft = !used[player].star){
       const b = customBoard.map((p, i) => p || (flags[i] ? null : { owner: player, type: 'normal' }));
       if (checkWin(player, b)) return true;
@@ -271,100 +270,6 @@
         b[i] = { owner: player, type: 'normal' };
       }
       return false;
-    }
-
-    function getPathDistance(player, customBoard = board) {
-      const START_FLAG = player === 'red' ? RED_FLAG : BLUE_FLAG;
-      const END_FLAG = player === 'red' ? BLUE_FLAG : RED_FLAG;
-      const queue = []; const dist = new Array(100).fill(Infinity); const inQueue = new Set();
-      for (let i = 0; i < 100; i++) {
-        if (!customBoard[i] || customBoard[i].owner === player) {
-          if (touchesFlag(i, START_FLAG, customBoard)) { dist[i] = customBoard[i] ? 0 : 1; queue.push(i); inQueue.add(i); }
-        }
-      }
-      while (queue.length) {
-        const cur = queue.shift();
-        if (touchesFlag(cur, END_FLAG, customBoard)) return dist[cur];
-        for (const n of orthNeighbors(cur)) {
-          if (!customBoard[n] || customBoard[n].owner === player) {
-            const cost = customBoard[n] ? 0 : 1;
-            if (dist[cur] + cost < dist[n]) { dist[n] = dist[cur] + cost; if (!inQueue.has(n)) { queue.push(n); inQueue.add(n); } }
-          }
-        }
-      }
-      return Infinity;
-    }
-
-    function getShortestPathMissingCells(player, customBoard = board) {
-      const START_FLAG = player === 'red' ? RED_FLAG : BLUE_FLAG;
-      const END_FLAG = player === 'red' ? BLUE_FLAG : RED_FLAG;
-      const queue = []; const dist = new Array(100).fill(Infinity); const parent = new Array(100).fill(-1); const inQueue = new Set();
-      for (let i = 0; i < 100; i++) {
-        if (!customBoard[i] || customBoard[i].owner === player) {
-          if (touchesFlag(i, START_FLAG, customBoard)) { dist[i] = customBoard[i] ? 0 : 1; queue.push(i); inQueue.add(i); }
-        }
-      }
-      let endCell = -1;
-      while (queue.length) {
-        const cur = queue.shift();
-        if (touchesFlag(cur, END_FLAG, customBoard)) { endCell = cur; break; }
-        for (const n of orthNeighbors(cur)) {
-          if (!customBoard[n] || customBoard[n].owner === player) {
-            const cost = customBoard[n] ? 0 : 1;
-            if (dist[cur] + cost < dist[n]) { dist[n] = dist[cur] + cost; parent[n] = cur; if (!inQueue.has(n)) { queue.push(n); inQueue.add(n); } }
-          }
-        }
-      }
-      if (endCell === -1) return [];
-      const missing = []; let curr = endCell;
-      while (curr !== -1) { if (!customBoard[curr]) missing.push(curr); curr = parent[curr]; }
-      return missing;
-    }
-
-    // Дистанция соединения с УЧЁТОМ звёзд (диагональные переходы).
-    // Стоимость клетки = 0 если своя фигура уже стоит, иначе 1 (сколько
-    // ещё фигур нужно доставить). Возвращает минимальное число докладок.
-    // Использует 0-1 BFS (deque). Это ключевая метрика силы позиции.
-    function connectionCost(player, customBoard = board) {
-      const START_FLAG = player === 'red' ? RED_FLAG : BLUE_FLAG;
-      const END_FLAG = player === 'red' ? BLUE_FLAG : RED_FLAG;
-      const dist = new Array(100).fill(Infinity);
-      const deque = []; // элементы кладём в начало (cost 0) или конец (cost 1)
-
-      // Переход из клетки cur в соседа n разрешён, если n пустая или наша.
-      // Диагональный переход возможен, только если cur или n — звезда
-      // (существующая) ИЛИ пустая клетка, куда МОЖНО поставить звезду.
-      function canDiag(cur, n) {
-        const cs = customBoard[cur], ns = customBoard[n];
-        const curStar = cs ? cs.type === 'star' : true;  // пустую можно сделать звездой
-        const nStar   = ns ? ns.type === 'star' : true;
-        return curStar || nStar;
-      }
-
-      for (let i = 0; i < 100; i++) {
-        if (!customBoard[i] || customBoard[i].owner === player) {
-          if (touchesFlag(i, START_FLAG, customBoard)) {
-            const c = customBoard[i] ? 0 : 1;
-            if (c < dist[i]) { dist[i] = c; if (c === 0) deque.unshift(i); else deque.push(i); }
-          }
-        }
-      }
-      while (deque.length) {
-        const cur = deque.shift();
-        if (touchesFlag(cur, END_FLAG, customBoard)) return dist[cur];
-        const neigh = orthNeighbors(cur).concat(
-          diagNeighbors(cur).filter(n => canDiag(cur, n))
-        );
-        for (const n of neigh) {
-          if (customBoard[n] && customBoard[n].owner !== player) continue; // чужая фигура блокирует
-          const cost = customBoard[n] ? 0 : 1;
-          if (dist[cur] + cost < dist[n]) {
-            dist[n] = dist[cur] + cost;
-            if (cost === 0) deque.unshift(n); else deque.push(n);
-          }
-        }
-      }
-      return Infinity;
     }
 
     function wallCells(i, dir = wallDir, customBoard = board){
@@ -390,7 +295,7 @@
       const isBotTurn = (gameMode === 'ai' && current === 'blue');
       rotateBtn.hidden = over || tool !== 'wall' || isBotTurn;
       if (over) return;
-      const name = current === 'red' ? (gameMode === 'ai' ? 'Красный (Вы)' : 'Красный') : (isBotTurn ? 'ИИ вычисляет оптимальный ход...' : 'Синий');
+      const name = current === 'red' ? (gameMode === 'ai' ? 'Красный (Вы)' : 'Красный') : (isBotTurn ? 'ИИ думает...' : 'Синий');
       statusEl.innerHTML = `<span class="dot" style="color:${COLORS[current]}; background:${COLORS[current]}"></span> ${name}`;
       document.getElementById('star-count').textContent = used[current].star ? 'Использовано' : '1 доступна';
       document.getElementById('wall-count').textContent = used[current].wall ? 'Использовано' : '1 доступна (3кл)';
@@ -400,9 +305,9 @@
         if (b.dataset.tool === 'wall') b.disabled = used[current].wall || isBotTurn;
         if (b.dataset.tool === 'normal') b.disabled = isBotTurn;
       });
-      if (isBotTurn) hintEl.textContent = 'ИИ просчитывает партию наперёд...';
+      if (isBotTurn) hintEl.textContent = 'ИИ ищет пути и считает веса...';
       else if (tool === 'wall') hintEl.textContent = isTouch ? 'Стена (3 клетки): тап — показать, второй тап — поставить' : 'Стена (3 клетки). [R] для разворота';
-      else hintEl.textContent = gameMode === 'ai' ? 'Идеальный режим: обыграть ИИ невозможно.' : 'Ваш ход.';
+      else hintEl.textContent = 'Ваш ход.';
     }
 
     function clearPreview(){ for (const cell of grid.children) cell.classList.remove('preview','badpreview'); }
@@ -507,297 +412,17 @@
     }
 
     // ============================================================
-    //  ИДЕАЛЬНЫЙ ДВИЖОК ИИ (за синего)
-    //
-    //  Стратегия основана на теории игр для игр типа Hex/Bridg-It:
-    //  на каждом ходу ИИ жёстко минимизирует СОБСТВЕННОЕ расстояние
-    //  до соединения и одновременно максимально удлиняет путь игрока.
-    //  С помощью поиска в глубину (minimax + альфа-бета) он проверяет,
-    //  ведёт ли ход к неизбежному выигрышу или блокирует победу игрока.
+    //  ИИ (за синего) — поэтапный движок из ai-engine.js:
+    //  1) все кратчайшие пути (со звездой и стеной) + запреты,
+    //  2) веса «блок / развитие», 3) лучший ход.
+    //  Визуализация каждого этапа — ai-lab.html.
     // ============================================================
-
-    // Оценка позиции с точки зрения синего (ИИ). Больше — лучше для ИИ.
-    //
-    // Метрика: connectionCost — сколько ещё фигур нужно доставить каждому
-    // игроку, чтобы соединить свои флаги (с учётом звёзд/диагоналей).
-    // Оценка нелинейная: приближение к СВОЕЙ победе ценится прогрессивно
-    // сильнее (чтобы ИИ строил своё соединение, а не бесконечно латал
-    // путь врага), и одновременно ИИ штрафуется за близкую угрозу врага
-    // у любого места, включая подходы к своему флагу.
-    // Ценность близости к победе: резко нелинейная — чем меньше осталось
-    // доложить фигур, тем ДРАМАТИЧЕСКИ ценнее (гонка решается на финише).
-    function raceValue(cost) {
-      if (cost === Infinity) return -100;      // путь перекрыт
-      // cost 0..~18 → большой бонус за малый cost.
-      return 2000 / (cost + 1);
-    }
-    // Оценка позиции с точки зрения синего (ИИ). Больше — лучше.
-    // Главная идея: это ГОНКА. Важна не абсолютная длина пути, а КТО
-    // соединится первым. Поэтому мы жёстко реагируем на приближение
-    // ЛЮБОГО из игроков к финишу, а защита (не дать сопернику соединиться)
-    // приоритетнее собственного медленного продвижения.
-    function evaluate(b) {
-      if (checkWin('blue', b)) return 100000;
-      if (checkWin('red', b)) return -100000;
-      const blue = connectionCost('blue', b);
-      const red  = connectionCost('red', b);
-      if (blue === Infinity && red === Infinity) return -40000; // тупик — избегаем
-      if (blue === Infinity) return -90000;
-      if (red === Infinity) return 90000;
-
-      // Базис гонки: у кого путь короче — тот ближе к победе.
-      // Защиту (raceValue(red)) берём с повышенным весом, чтобы ИИ
-      // не давал сопернику спокойно достраивать длинную линию.
-      let s = raceValue(blue) - raceValue(red) * 1.4;
-
-      // Пороговая тревога — срабатывает РАНО (red <= 4), а не только на red<=1.
-      // Чем ближе красный к соединению, тем сильнее ИИ обязан мешать.
-      if (red <= 1) s -= 6000;
-      else if (red === 2) s -= 2500;
-      else if (red === 3) s -= 1000;
-      else if (red === 4) s -= 400;
-
-      // Симметричный бонус за собственное приближение к победе.
-      if (blue <= 1) s += 6500;
-      else if (blue === 2) s += 2500;
-      else if (blue === 3) s += 1000;
-      else if (blue === 4) s += 400;
-
-      // Небольшой линейный член — тай-брейк по абсолютной разнице.
-      s += (red - blue) * 8;
-
-      return s;
-    }
-
-    // Запер ли кто-то кого-то на доске b (по правилам — проигрыш ходившего).
-    // Быстрая версия для поиска: connectionCost считает звездой любую пустую
-    // клетку, поэтому Infinity здесь = заперт наверняка.
-    function locksFast(b) {
-      return connectionCost('red', b) === Infinity || connectionCost('blue', b) === Infinity;
-    }
-    // Точная версия (учитывает одну звезду на партию) — для реального хода ИИ.
-    function locksExact(b) {
-      return !canStillConnect('red', b) || !canStillConnect('blue', b);
-    }
-
-    // Список кандидатов-ходов (только клетки на/у кратчайших путей —
-    // это резко сокращает перебор, сохраняя оптимальность в этой игре).
-    function candidateCells(b) {
-      const set = new Set();
-      // Клетки на кратчайших путях обоих игроков.
-      for (const c of getShortestPathMissingCells('blue', b)) set.add(c);
-      for (const c of getShortestPathMissingCells('red', b)) set.add(c);
-      // ВАЖНО: подступы к обоим флагам — чтобы ИИ защищал свой флаг
-      // и атаковал подход врага к чужому, а не только «латал» середину.
-      for (const f of [RED_FLAG, BLUE_FLAG]) {
-        for (const n of orthNeighbors(f)) if (!b[n] && !flags[n]) set.add(n);
-        for (const n of diagNeighbors(f)) if (!b[n] && !flags[n]) set.add(n);
-      }
-      // Клетки рядом с уже стоящими фигурами (развитие/блок).
-      for (let i = 0; i < 100; i++) {
-        if (!b[i] && !flags[i] &&
-            (orthNeighbors(i).some(n => b[n]) || diagNeighbors(i).some(n => b[n]))) set.add(i);
-      }
-      const arr = [...set].filter(i => !b[i] && !flags[i]);
-      if (arr.length === 0) {
-        for (let i = 0; i < 100; i++) if (!b[i] && !flags[i]) arr.push(i);
-      }
-      return arr;
-    }
-
-    // ============================================================
-    //  БЫСТРЫЙ ДВИЖОК: жадный поиск глубины 1 с проверкой ответа врага
-    //  (минимакс 1.5 плая). Считается мгновенно, но стратегически силён:
-    //  ИИ оценивает свой ход по позиции ПОСЛЕ лучшего ответа противника,
-    //  поэтому не попадает в очевидные ловушки и строит своё соединение.
-    // ============================================================
-
-    // Быстрая оценка хода (глубина 0) для сортировки кандидатов.
-    function quickScore(b, cell, owner) {
-      const prev = b[cell];
-      b[cell] = { owner, type: 'normal' };
-      const v = evaluate(b);
-      b[cell] = prev;
-      return v;
-    }
-
-    // Топ-K кандидатов для игрока `owner`, отсортированные по силе.
-    function topCandidates(b, owner, K) {
-      let cells = candidateCells(b);
-      cells.sort((a, c2) => {
-        const va = quickScore(b, a, owner);
-        const vb = quickScore(b, c2, owner);
-        return owner === 'blue' ? vb - va : va - vb;
-      });
-      return cells.slice(0, K);
-    }
-
-    // Минимакс с альфа-бетой + бюджет времени (итеративное углубление).
-    let searchDeadline = 0;
-    function minimax(b, depth, player, alpha, beta) {
-      if (checkWin('blue', b)) return 100000 - (12 - depth);
-      if (checkWin('red', b)) return -100000 + (12 - depth);
-      if (depth === 0 || Date.now() > searchDeadline) return evaluate(b);
-
-      const K = depth >= 4 ? 6 : 8;
-      const cells = topCandidates(b, player, K);
-      if (!cells.length) return evaluate(b);
-
-      if (player === 'blue') {
-        let best = -Infinity;
-        for (const cell of cells) {
-          if (Date.now() > searchDeadline) break; // выходим по бюджету времени
-          const prev = b[cell];
-          b[cell] = { owner: 'blue', type: 'normal' };
-          // Запирающий ход (кого угодно) = проигрыш синего, если это не победа.
-          const ok = checkWin('blue', b) || !locksFast(b);
-          const val = ok ? minimax(b, depth - 1, 'red', alpha, beta) : -100000 + (12 - depth);
-          b[cell] = prev;
-          if (val > best) best = val;
-          if (best > alpha) alpha = best;
-          if (alpha >= beta) break;
-        }
-        return best;
-      } else {
-        let best = Infinity;
-        for (const cell of cells) {
-          if (Date.now() > searchDeadline) break; // выходим по бюджету времени
-          const prev = b[cell];
-          b[cell] = { owner: 'red', type: 'normal' };
-          // Красный, запирающий кого-то, проигрывает.
-          const val = (!checkWin('red', b) && locksFast(b)) ? 100000 - (12 - depth) : minimax(b, depth - 1, 'blue', alpha, beta);
-          b[cell] = prev;
-          if (val < best) best = val;
-          if (best < beta) beta = best;
-          if (alpha >= beta) break;
-        }
-        return best;
-      }
-    }
-
     function makeAIMove() {
-      const freeCells = [];
-      for (let i = 0; i < 100; i++) if (!board[i] && !flags[i]) freeCells.push(i);
-      if (!freeCells.length) { finishTurn(); return; }
-
-      // 1) Мгновенная победа этим ходом? (ИИ первым строит линию — высший приоритет)
-      const bMissing = getShortestPathMissingCells('blue');
-      if (bMissing.length === 1 && !board[bMissing[0]]) {
-        board[bMissing[0]] = { owner: 'blue', type: 'normal' };
-        renderCell(bMissing[0]); finishTurn(); return;
-      }
-
-      // 2) Красный выигрывает следующим ходом — блокируем узкое место,
-      //    но НЕ запираем его наглухо (это проигрыш синего).
-      if (connectionCost('red') <= 1) {
-        const blocks = [];
-        for (const cell of freeCells) {
-          board[cell] = { owner: 'blue', type: 'normal' };
-          if (!locksFast(board)) blocks.push({ cell, after: connectionCost('red', board) });
-          board[cell] = null;
-        }
-        blocks.sort((a, c) => c.after - a.after);
-        let bestBlock = -1, bestAfter = -Infinity;
-        for (const { cell, after } of blocks) {
-          if (after < 2) break;
-          board[cell] = { owner: 'blue', type: 'normal' };
-          const bad = locksExact(board);
-          board[cell] = null;
-          if (!bad) { bestBlock = cell; bestAfter = after; break; }
-        }
-        if (bestBlock !== -1) {
-          board[bestBlock] = { owner: 'blue', type: 'normal' };
-          renderCell(bestBlock); finishTurn(); return;
-        }
-      }
-
-      // 3) ГЛУБОКИЙ поиск: минимакс с итеративным углублением и бюджетом ~1.2с.
-      //    Видит угрозы соединения на несколько ходов вперёд, а не только на 1.
-      let bestScore = -Infinity, bestMove = null;
-      const consider = (score, move) => {
-        if (score > bestScore) { bestScore = score; bestMove = move; }
-      };
-
-      const rootCells = topCandidates(board, 'blue', 12);
-      searchDeadline = Date.now() + 4500;
-
-      // Итеративное углубление: 2, 4, 6, 8 ... пока есть время.
-      let completedMove = null, completedScore = -Infinity;
-      for (let depth = 2; depth <= 10; depth += 2) {
-        let dBest = -Infinity, dMove = null;
-        let aborted = false;
-        for (const cell of rootCells) {
-          const prev = board[cell];
-          board[cell] = { owner: 'blue', type: 'normal' };
-          const ok = checkWin('blue', board) || !locksExact(board);
-          const val = ok ? minimax(board, depth - 1, 'red', -Infinity, Infinity) : -Infinity;
-          board[cell] = prev;
-          if (val > dBest) { dBest = val; dMove = { cell, type: 'normal' }; }
-          if (Date.now() > searchDeadline) { aborted = true; break; }
-        }
-        // Учитываем результат этой глубины, только если успели пройти достаточно.
-        if (dMove) { completedMove = dMove; completedScore = dBest; }
-        if (aborted || Date.now() > searchDeadline) break;
-      }
-      if (completedMove) consider(completedScore, completedMove);
-
-      // 3b) Звезда — быстрая одноходовая проверка (усиление связности).
-      for (const cell of rootCells) {
-        if (!used.blue.star && diagNeighbors(cell).some(n => board[n] && board[n].owner === 'blue')) {
-          const prev = board[cell];
-          board[cell] = { owner: 'blue', type: 'star' };
-          used.blue.star = true; // звезда потрачена — точная проверка без неё
-          if (checkWin('blue', board) || !locksExact(board)) {
-            consider(evaluate(board) + 5, { cell, type: 'star' });
-          }
-          used.blue.star = false;
-          board[cell] = prev;
-        }
-      }
-
-      // 4) Стена — только у подступов к своему флагу или на пути врага.
-      if (!used.blue.wall) {
-        const wallSpots = new Set();
-        for (const c of getShortestPathMissingCells('red')) wallSpots.add(c);
-        for (const n of orthNeighbors(BLUE_FLAG)) if (!board[n] && !flags[n]) wallSpots.add(n);
-        for (const cell of wallSpots) {
-          for (const dir of ['h', 'v']) {
-            const wcells = wallCells(cell, dir);
-            if (!wcells) continue;
-            const backup = wcells.map(c => board[c]);
-            wcells.forEach(c => board[c] = { owner: 'blue', type: 'wall' });
-            if (checkWin('blue', board) || !locksExact(board)) {
-              consider(evaluate(board) - 20, { cell, type: 'wall', dir });
-            }
-            wcells.forEach((c, k) => board[c] = backup[k]);
-          }
-        }
-      }
-
-      // Применяем лучший найденный ход.
-      if (bestMove) {
-        if (bestMove.type === 'wall') {
-          const wcells = wallCells(bestMove.cell, bestMove.dir);
-          if (wcells) {
-            wcells.forEach(c => board[c] = { owner: 'blue', type: 'wall' });
-            used.blue.wall = true;
-            wcells.forEach(renderCell);
-          } else {
-            board[bestMove.cell] = { owner: 'blue', type: 'normal' };
-            renderCell(bestMove.cell);
-          }
-        } else {
-          if (bestMove.type === 'star') used.blue.star = true;
-          board[bestMove.cell] = { owner: 'blue', type: bestMove.type };
-          renderCell(bestMove.cell);
-        }
-      } else {
-        // Резерв: свой кратчайший путь, иначе любая клетка, которая никого не запирает.
-        const safe = c => { board[c] = { owner: 'blue', type: 'normal' }; const ok = checkWin('blue') || !locksExact(board); board[c] = null; return ok; };
-        const target = [...bMissing, ...freeCells].find(safe) ?? freeCells[0];
-        board[target] = { owner: 'blue', type: 'normal' };
-        renderCell(target);
-      }
+      const r = window.AIEngine.analyze('blue', board, used);
+      if (!r.s3) { finishTurn(); return; }
+      const m = r.s3.move, type = m.kind === 'star' ? 'star' : m.kind === 'wall' ? 'wall' : 'normal';
+      m.cells.forEach(c => { board[c] = { owner: 'blue', type }; renderCell(c); });
+      if (type !== 'normal') used.blue[type] = true;
       finishTurn();
     }
 
@@ -849,6 +474,7 @@
 
     build();
 </script>
+<script src="ai-engine.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script src="online.js"></script>
 </body>
