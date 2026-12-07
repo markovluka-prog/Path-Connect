@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Path Connect — лаборатория ИИ</title>
+<style>
+  :root {
+    --bg: #0f0f1a; --surface: #1e1e2f; --surface-hover: #2b2b40;
+    --red: #ff4a4a; --blue: #4a9eff; --accent: #a6e3a1; --gold: #f9e2af;
+    --text: #cdd6f4; --muted: #7f849c; --border: #313244;
+    --cell: min(46px, calc((100vw - 90px) / 10)); --gap: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', sans-serif; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
+  .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .card { background: var(--surface); padding: 18px; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 12px; }
+  h1 { font-size: 20px; text-transform: uppercase; background: linear-gradient(45deg, var(--red), #9b51e0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .label { font-size: 12px; color: var(--muted); min-width: 70px; }
+  button { background: var(--border); color: var(--text); border: 2px solid transparent; padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button:hover { background: var(--surface-hover); }
+  button.on { border-color: var(--accent); background: rgba(166,227,161,.12); }
+  button.stage { flex: 1; padding: 10px; }
+  button.stage.done { border-color: var(--gold); }
+  button.go { background: var(--accent); color: #10221a; }
+  button.go:hover { filter: brightness(1.08); }
+
+  .grid-wrapper { position: relative; padding: 6px; background: rgba(0,0,0,.2); border-radius: 12px; align-self: center; }
+  .grid { display: grid; grid-template-columns: repeat(10, var(--cell)); grid-template-rows: repeat(10, var(--cell)); gap: var(--gap); }
+  .cell { position: relative; width: var(--cell); height: var(--cell); background: var(--surface); border: 1px solid rgba(255,255,255,.04); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cell:hover { background: var(--surface-hover); }
+  .cell.flag { cursor: default; }
+  .cell.flag-red { background: linear-gradient(135deg, #ff4a4a, #b32424); }
+  .cell.flag-blue { background: linear-gradient(135deg, #4a9eff, #1a66b3); }
+  .cell svg.piece { width: 66%; height: 66%; position: relative; z-index: 1; }
+  .cell.last { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(249,226,175,.5); }
+  .cell .x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9399b2; font-size: calc(var(--cell) * .6); font-weight: 300; opacity: .8; z-index: 2; pointer-events: none; }
+  .cell .score { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; z-index: 3; pointer-events: none; line-height: 1.05; }
+  .cell .score small { font-size: 9px; font-weight: 700; letter-spacing: .5px; }
+  .cell .score small .b { color: #ffb3b3; } .cell .score small .d { color: #b4f0b0; }
+  .cell.best { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(249,226,175,.7); z-index: 4; }
+  .cell .mk { position: absolute; font-size: 11px; z-index: 2; pointer-events: none; }
+  .cell .mk-me { top: 1px; left: 2px; } .cell .mk-op { bottom: 1px; right: 2px; }
+  .overlay-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+
+  .info { width: min(420px, 92vw); font-size: 13.5px; line-height: 1.5; }
+  .info h2 { font-size: 15px; color: var(--accent); margin-bottom: 6px; }
+  .info h3 { font-size: 13px; color: var(--gold); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .4px; }
+  .info p { margin-bottom: 6px; }
+  .info table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+  .info th, .info td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .info th { color: var(--muted); font-weight: 600; }
+  .info tr.top td { color: var(--gold); font-weight: 700; }
+  .legend { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+  .red { color: var(--red); } .blue { color: var(--blue); }
+  #status { font-size: 13px; color: var(--muted); min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Лаборатория ИИ</h1>
+    <div class="row"><span class="label">ИИ играет</span>
+      <button data-ai="blue" class="on">🔵 за синих</button>
+      <button data-ai="red">🔴 за красных</button>
+    </div>
+    <div class="row"><span class="label">Ставлю цвет</span>
+      <button data-color="red" class="on">🔴 Красный</button>
+      <button data-color="blue">🔵 Синий</button>
+    </div>
+    <div class="row"><span class="label">Фигура</span>
+      <button data-type="normal" class="on">● Фишка</button>
+      <button data-type="star">⭐ Звезда</button>
+      <button data-type="wall">🧱 Стена</button>
+      <button data-type="erase">🧽 Стереть</button>
+      <button id="rotate" title="Клавиша R">↻ <span id="dirLabel">гориз.</span></button>
+    </div>
+    <div class="grid-wrapper"><div class="grid" id="grid"></div></div>
+    <div id="status"></div>
+    <div class="row">
+      <button class="stage" id="s1">1. Пути и запреты</button>
+      <button class="stage" id="s2">2. Веса</button>
+      <button class="stage" id="s3">3. Выбор</button>
+    </div>
+    <div class="row">
+      <button class="go stage" id="move">▶ Ход ИИ</button>
+      <button class="stage" id="undo">↶ Отменить</button>
+      <button class="stage" id="clear">Очистить доску</button>
+    </div>
+  </div>
+
+  <div class="card info" id="info"></div>
+</div>
+
+<script src="ai-engine.js"></script>
+<script>
+// ============================================================
+//  Базовые правила (как в index.html)
+// ============================================================
+const RED_FLAG = 11, BLUE_FLAG = 88;
+const flags = { [RED_FLAG]: 'red', [BLUE_FLAG]: 'blue' };
+const START = { red: RED_FLAG, blue: BLUE_FLAG }, END = { red: BLUE_FLAG, blue: RED_FLAG };
+const COLORS = { red: '#ff4a4a', blue: '#4a9eff' };
+const NAME = { red: 'Красный', blue: 'Синий' };
+const other = p => p === 'red' ? 'blue' : 'red';
+
+const rc = i => [Math.floor(i / 10), i % 10];
+function orthNeighbors(i){ const [r,c] = rc(i), res = [];
+  if (r>0) res.push(i-10); if (r<9) res.push(i+10); if (c>0) res.push(i-1); if (c<9) res.push(i+1); return res; }
+function diagNeighbors(i){ const [r,c] = rc(i), res = [];
+  if (r>0&&c>0) res.push(i-11); if (r>0&&c<9) res.push(i-9); if (r<9&&c>0) res.push(i+9); if (r<9&&c<9) res.push(i+11); return res; }
+
+function touchesFlag(i, flag, b){
+  if (orthNeighbors(i).includes(flag)) return true;
+  return !!(b[i] && b[i].type === 'star' && diagNeighbors(i).includes(flag));
+}
+function linkedNeighbors(i, player, b){
+  const res = [];
+  for (const n of orthNeighbors(i)) if (b[n] && b[n].owner === player) res.push(n);
+  const iStar = b[i] && b[i].type === 'star';
+  for (const n of diagNeighbors(i)) if (b[n] && b[n].owner === player && (iStar || b[n].type === 'star')) res.push(n);
+  return res;
+}
+function checkWin(player, b){
+  const start = []; for (let i = 0; i < 100; i++) if (b[i] && b[i].owner === player && touchesFlag(i, START[player], b)) start.push(i);
+  const seen = new Set(start), q = [...start];
+  while (q.length){ const cur = q.shift(); if (touchesFlag(cur, END[player], b)) return true;
+    for (const n of linkedNeighbors(cur, player, b)) if (!seen.has(n)) { seen.add(n); q.push(n); } }
+  return false;
+}
+// Может ли игрок ещё когда-нибудь соединиться (все пустые — его, + одна звезда, если не потрачена).
+function canStillConnect(player, b, starLeft){
+  const t = b.map((p, i) => p || (flags[i] ? null : { owner: player, type: 'normal' }));
+  if (checkWin(player, t)) return true;
+  if (!starLeft) return false;
+  for (let i = 0; i < 100; i++){
+    if (b[i] || flags[i]) continue;
+    t[i] = { owner: player, type: 'star' }; if (checkWin(player, t)) return true; t[i] = { owner: player, type: 'normal' };
+  }
+  return false;
+}
+function wallCells(i, dir, b){
+  const [r,c] = rc(i), cells = [];
+  for (let k = 0; k < 3; k++){ const nr = dir === 'h' ? r : r + k, nc = dir === 'h' ? c + k : c;
+    if (nr > 9 || nc > 9) return null; const idx = nr * 10 + nc; if (flags[idx] || b[idx]) return null; cells.push(idx); }
+  return cells;
+}
+
+// ============================================================
+//  Сам ИИ — в ai-engine.js (тот же код, что и в игре).
+// ============================================================
+const E = window.AIEngine;
+const cellName = E.cellName, fmt = E.fmt6;
+
+// ============================================================
+//  UI
+// ============================================================
+const grid = document.getElementById('grid'), info = document.getElementById('info'), statusEl = document.getElementById('status');
+let board, used, aiColor = 'blue', paintColor = 'red', paintType = 'normal', wallDir = 'h';
+let analysis = null, lastMove = [], history = [];
+
+const pieceSVG = p => {
+  const c = COLORS[p.owner];
+  if (p.type === 'star') return `<svg class="piece" viewBox="0 0 32 32"><polygon points="16,2 20,11 30,11 22,17 25,27 16,21 7,27 10,17 2,11 12,11" fill="${c}"/></svg>`;
+  if (p.type === 'wall') return `<svg class="piece" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="4" fill="${c}" opacity=".8"/><line x1="2" y1="16" x2="30" y2="16" stroke="#0f0f1a" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="16" stroke="#0f0f1a" stroke-width="2"/><line x1="9" y1="16" x2="9" y2="30" stroke="#0f0f1a" stroke-width="2"/><line x1="23" y1="16" x2="23" y2="30" stroke="#0f0f1a" stroke-width="2"/></svg>`;
+  return p.owner === 'red'
+    ? `<svg class="piece" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="${c}" stroke-width="4.5"/></svg>`
+    : `<svg class="piece" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="${c}"/></svg>`;
+};
+const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; };
+
+function snapshot(){ history.push({ board: board.map(p => p && { ...p }), used: JSON.parse(JSON.stringify(used)), lastMove }); }
+function changed(){ analysis = null; render(); }
+
+function onCell(i){
+  if (flags[i]) return;
+  snapshot();
+  if (paintType === 'erase'){ if (!board[i]) { history.pop(); return; } board[i] = null; }
+  else if (paintType === 'wall'){
+    const cells = wallCells(i, wallDir, board); if (!cells) { history.pop(); return; }
+    cells.forEach(c => board[c] = { owner: paintColor, type: 'wall' }); used[paintColor].wall = true;
+  } else {
+    if (board[i]) { history.pop(); return; }
+    board[i] = { owner: paintColor, type: paintType };
+    if (paintType === 'star') used[paintColor].star = true;
+  }
+  lastMove = []; changed();
+}
+
+function runStage(n){
+  if (!analysis) analysis = { ...E.analyze(aiColor, board, used), stage: 0 };
+  analysis.stage = n;
+  render();
+}
+
+function aiMove(){
+  runStage(3);
+  const ch = analysis.s3;
+  if (!ch) { statusEl.textContent = 'ИИ: ходить некуда.'; return; }
+  snapshot();
+  const m = ch.move, type = m.kind === 'star' ? 'star' : m.kind === 'wall' ? 'wall' : 'normal';
+  m.cells.forEach(c => board[c] = { owner: aiColor, type });
+  if (type !== 'normal') used[aiColor][type] = true;
+  lastMove = m.cells;
+  const shown = analysis; analysis = null;
+  render();
+  analysis = shown; renderInfo(); analysis = null;
+  info.innerHTML = `<h2>ИИ сходил: ${E.moveName(m)}</h2><p style="color:var(--muted)">Ниже — разбор этого хода (на доске уже новая позиция).</p>` + info.innerHTML;
+  paintColor = other(aiColor); syncButtons();
+}
+
+// Значки запланированных на путях звёзд и стен.
+function plannedMarks(pi){
+  const m = new Map();
+  for (const a of pi.actions.values()) if (a.kind !== 'normal') for (const c of a.cells) m.set(c, a.kind === 'star' ? '⭐' : '🧱');
+  return m;
+}
+
+function render(){
+  const st = analysis ? analysis.stage : 0;
+  const s1 = analysis?.s1, s2 = analysis?.s2, s3 = analysis?.s3;
+  // Для каждой клетки — лучший ход этапа 2, который её задействует.
+  const byCell = new Map();
+  if (st >= 2) for (const m of s2.list) for (const c of m.cells) if (!byCell.has(c)) byCell.set(c, m);
+  const bestCells = new Set(st >= 3 && s3 ? s3.move.cells : st === 2 && s2.list[0] ? s2.list[0].cells : []);
+  const marksMe = st >= 1 ? plannedMarks(s1.me) : new Map(), marksOp = st >= 1 ? plannedMarks(s1.op) : new Map();
+  for (let i = 0; i < 100; i++){
+    const el = grid.children[i]; const p = board[i];
+    el.className = 'cell' + (flags[i] ? ' flag flag-' + flags[i] : '') + (lastMove.includes(i) ? ' last' : '') + (bestCells.has(i) ? ' best' : '');
+    el.style.background = '';
+    let html = p ? pieceSVG(p) : '';
+    if (st >= 1 && !p && !flags[i]){
+      const a = s1.me.cells.has(i), b = s1.op.cells.has(i);
+      const ca = tint(COLORS[aiColor], .35), cb = tint(COLORS[other(aiColor)], .35);
+      if (a && b) el.style.background = `linear-gradient(135deg, ${ca} 50%, ${cb} 50%)`;
+      else if (a) el.style.background = ca;
+      else if (b) el.style.background = cb;
+      if (s1.forbidden.has(i)) html += '<div class="x">✕</div>';
+      if (st === 1){
+        if (marksMe.has(i)) html += `<div class="mk mk-me">${marksMe.get(i)}</div>`;
+        if (marksOp.has(i)) html += `<div class="mk mk-op">${marksOp.get(i)}</div>`;
+      }
+    }
+    const m = byCell.get(i);
+    if (m){
+      const tags = (m.block ? '<span class="b">Б</span>' : '') + (m.dev ? '<span class="d">Р</span>' : '') + (m.kind === 'star' ? '⭐' : m.kind === 'wall' ? '🧱' : '');
+      html += `<div class="score">${fmt(m.sixths)}<small>${tags}</small></div>`;
+    }
+    el.innerHTML = html;
+  }
+  drawPaths(st >= 1 ? s1 : null);
+  ['s1','s2','s3'].forEach((id, k) => document.getElementById(id).classList.toggle('done', st >= k + 1));
+  const won = ['red','blue'].filter(p => checkWin(p, board));
+  const res = p => `${used[p].star ? '' : '⭐'}${used[p].wall ? '' : '🧱'}` || '—';
+  statusEl.innerHTML = won.length ? `🏁 <b class="${won[0]}">${NAME[won[0]]}</b> соединил флаги.`
+    : `ИИ играет за <b class="${aiColor}">${aiColor === 'red' ? 'красных' : 'синих'}</b>. Осталось: <span class="red">красный ${res('red')}</span> · <span class="blue">синий ${res('blue')}</span>`;
+  if (analysis) renderInfo(); else if (!lastMove.length) renderHelp();
+}
+
+function cellCenter(i, wrapRect){
+  const r = grid.children[i].getBoundingClientRect();
+  return [r.left - wrapRect.left + r.width / 2, r.top - wrapRect.top + r.height / 2];
+}
+function drawPaths(s1){
+  const wrap = grid.parentElement; let svg = wrap.querySelector('.overlay-svg');
+  if (!svg){ svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.classList.add('overlay-svg'); wrap.appendChild(svg); }
+  if (!s1){ svg.innerHTML = ''; return; }
+  const R = wrap.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
+  let out = '';
+  for (const [pi, off] of [[s1.op, 3], [s1.me, -3]]){
+    const col = COLORS[pi.player];
+    const op = Math.max(.18, Math.min(.85, 1.6 / Math.sqrt(pi.paths.length || 1)));
+    for (const path of pi.paths){
+      const pts = [E.START[pi.player], ...path.trail, E.END[pi.player]].map(i => cellCenter(i, R)).map(([x, y]) => `${x + off},${y + off}`).join(' ');
+      out += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+    }
+  }
+  svg.innerHTML = out;
+}
+
+function pathLine(pi){
+  const who = `<b class="${pi.player}">${NAME[pi.player]}${pi.player === aiColor ? ' (ИИ)' : ''}</b>`;
+  if (pi.D === Infinity) return `<p>${who}: пути нет.</p>`;
+  const cnt = pi.count > pi.paths.length ? `${pi.count} (нарисовано ${pi.paths.length})` : pi.count;
+  const p0 = pi.paths[0];
+  const uses = p0 ? [...new Set(p0.acts.filter(a => a.kind !== 'normal').map(a => a.kind === 'star' ? '⭐ звезда' : '🧱 стена'))] : [];
+  return `<p>${who}: осталось <b>${pi.moves}</b> ход. · кратчайших путей: <b>${cnt}</b>${uses.length ? ' · в пути: ' + uses.join(', ') : ''}</p>`;
+}
+function cmp(a, b){ return a < b ? 'быстрее' : a > b ? 'медленнее' : 'так же'; }
+
+function renderInfo(){
+  const { stage, s1, s2, s3 } = analysis;
+  let h = '';
+  if (stage >= 1){
+    h += `<h2>Этап 1 — кратчайшие пути и запреты</h2>` + pathLine(s1.me) + pathLine(s1.op);
+    h += `<p>Пути считаются с ещё не потраченными звездой (диагональ) и стеной (3 клетки за 1 ход).</p>`;
+    h += `<p>✕ Запрещено ставить фишку: <b>${s1.forbidden.size}</b> кл. (ход запер бы кого-то — по правилам это поражение).</p>`;
+    h += `<div class="legend">
+      <span><i class="sw" style="background:${tint(COLORS[aiColor], .5)}"></i>клетки, которые нужны ИИ</span>
+      <span><i class="sw" style="background:${tint(COLORS[other(aiColor)], .5)}"></i>клетки, которые нужны сопернику</span>
+      <span><i class="sw" style="background:linear-gradient(135deg, ${tint(COLORS[aiColor], .5)} 50%, ${tint(COLORS[other(aiColor)], .5)} 50%)"></i>общие клетки</span>
+      <span>⭐ 🧱 в углу клетки — здесь путь ставит звезду / стену (вверху слева — ИИ, внизу справа — соперник)</span></div>`;
+  }
+  if (stage >= 2){
+    const me = s1.me.moves, op = s1.op.moves;
+    h += `<h3>Этап 2 — веса</h3>`;
+    h += `<p>Ходов до победы: ИИ ${me} · соперник ${op}.</p>`;
+    h += `<p><span style="color:#ffb3b3">Б</span> — блок: соперник закончит <b>${cmp(op, me)}</b> → <b>+${fmt(2 * s2.kBlock)}</b><br>`;
+    h += `<span style="color:#b4f0b0">Р</span> — развитие: ИИ закончит <b>${cmp(me, op)}</b> → <b>+${fmt(2 * s2.kDev)}</b>, минус 1/6 за каждую клетку отрыва от уже построенного</p>`;
+    h += `<p style="color:var(--muted)">Если ход и блокирует, и развивает, баллы складываются. При равенстве выигрывает ход, через который проходит больше кратчайших путей. На клетке показан лучший ход, который её занимает.</p>`;
+    if (s2.list.length){
+      h += `<table><tr><th>Ход</th><th>Б</th><th>Р</th><th>Итого</th><th>Доля</th></tr>`;
+      s2.list.slice(0, 10).forEach((x, k) => {
+        const dev = x.dev ? '+' + fmt(x.devPts) + (x.gap ? ` <span style="color:var(--muted)">(отрыв ${x.gap})</span>` : '') : '—';
+        h += `<tr class="${k === 0 ? 'top' : ''}"><td>${E.moveName(x)}</td><td>${x.block ? '+' + fmt(x.blockPts) : '—'}</td><td>${dev}</td><td>${fmt(x.sixths)}</td><td>${Math.round(x.tie * 100)}%</td></tr>`;
+      });
+      h += `</table>`;
+    } else h += `<p>Нет ходов с баллами.</p>`;
+    if (s2.illegal.length) h += `<p style="color:var(--muted)">Отброшено как запирающие: ${s2.illegal.slice(0, 6).map(E.moveName).join(', ')}${s2.illegal.length > 6 ? '…' : ''}</p>`;
+  }
+  if (stage >= 3){
+    h += `<h3>Этап 3 — выбор</h3><p>${s3 && s3.reason === 'win' ? '⚡ ' : ''}<b>${E.explain(analysis)}</b></p>`;
+    h += `<p style="color:var(--muted)">Нажмите «▶ Ход ИИ», чтобы поставить.</p>`;
+  }
+  info.innerHTML = h;
+}
+function renderHelp(){
+  info.innerHTML = `<h2>Как пользоваться</h2>
+    <p>Расставьте фигуры любого цвета кликом по клеткам (сверху — цвет и фигура). Партия не идёт сама — ИИ ходит только по кнопке.</p>
+    <h3>Этапы</h3>
+    <p><b>1. Пути и запреты.</b> Все кратчайшие пути ИИ и соперника с учётом звезды и стены (линии, подсветка, значки ⭐/🧱) и ✕ на клетках, куда ставить нельзя.</p>
+    <p><b>2. Веса.</b> Баллы ходов: Б — блок соперника, Р — развитие себя. Коэффициент 4/3, 3/3 или 2/3 — по тому, кто быстрее закончит без сопротивления; развитие в отрыве теряет 1/6 за клетку.</p>
+    <p><b>3. Выбор.</b> Ход с наибольшим баллом (золотая рамка).</p>
+    <p><b>▶ Ход ИИ</b> — пройти все этапы и поставить фигуру.</p>
+    <p style="color:var(--muted)">Длина пути = сколько ходов осталось (стена — 1 ход на 3 клетки). Клетки подписаны A–J (столбцы) и 1–10 (строки).</p>`;
+}
+
+// ---------- кнопки ----------
+function syncButtons(){
+  document.querySelectorAll('[data-ai]').forEach(b => b.classList.toggle('on', b.dataset.ai === aiColor));
+  document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === paintColor));
+  document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('on', b.dataset.type === paintType));
+  document.getElementById('dirLabel').textContent = wallDir === 'h' ? 'гориз.' : 'верт.';
+}
+document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => { aiColor = b.dataset.ai; paintColor = other(aiColor); syncButtons(); changed(); });
+document.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { paintColor = b.dataset.color; syncButtons(); });
+document.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { paintType = b.dataset.type; syncButtons(); });
+const rotate = () => { wallDir = wallDir === 'h' ? 'v' : 'h'; syncButtons(); };
+document.getElementById('rotate').onclick = rotate;
+document.addEventListener('keydown', e => { if (['r','R','к','К'].includes(e.key)) rotate(); });
+document.getElementById('s1').onclick = () => runStage(1);
+document.getElementById('s2').onclick = () => runStage(2);
+document.getElementById('s3').onclick = () => runStage(3);
+document.getElementById('move').onclick = aiMove;
+document.getElementById('undo').onclick = () => {
+  const h = history.pop(); if (!h) return;
+  board = h.board; used = h.used; lastMove = h.lastMove; changed();
+};
+document.getElementById('clear').onclick = () => { snapshot(); reset(false); };
+window.addEventListener('resize', () => drawPaths(analysis && analysis.stage >= 1 ? analysis.s1 : null));
+
+function reset(clearHistory = true){
+  board = new Array(100).fill(null);
+  used = { red: { star: false, wall: false }, blue: { star: false, wall: false } };
+  lastMove = []; if (clearHistory) history = [];
+  changed();
+}
+
+for (let i = 0; i < 100; i++){ const el = document.createElement('div'); el.className = 'cell'; el.onclick = () => onCell(i); grid.appendChild(el); }
+syncButtons(); reset();
+</script>
+</body>
+</html>
