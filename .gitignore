@@ -4,3 +4,4 @@ solver/fast
 solver/*.log
 solver/*.json
 www/
+__pycache__/

@@ -7,7 +7,10 @@
     "build": "node scripts/build-www.mjs",
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:open": "npx cap open ios",
-    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#0f0f1a' --splashBackgroundColor '#0f0f1a' --iconBackgroundColorDark '#0f0f1a' --splashBackgroundColorDark '#0f0f1a'"
+    "assets": "npx @capacitor/assets generate --ios --iconBackgroundColor '#0f0f1a' --splashBackgroundColor '#0f0f1a' --iconBackgroundColorDark '#0f0f1a' --splashBackgroundColorDark '#0f0f1a'",
+    "i18n:extract": "python3 extract.py --check",
+    "i18n:build": "python3 build_dict.py",
+    "test": "python3 extract.py --check && python3 build_dict.py && node tests/check-syntax.js && node tests/i18n.test.js"
   },
   "dependencies": {
     "@capacitor/core": "^7.6.9",

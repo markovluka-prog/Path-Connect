@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -117,14 +117,49 @@
   #splash.hide { opacity: 0; pointer-events: none; }
   #splash img { width: min(70vw, 460px); height: auto; opacity: 0; transform: scale(0.92); animation: splashIn 0.9s ease forwards; }
   @keyframes splashIn { to { opacity: 1; transform: scale(1); } }
+
+  /* Управление (.side) и поле: в портрете — одна колонка (side «растворяется», порядок задан order),
+     в широком окне/iframe 16:9 — поле слева, управление справа, всё помещается без прокрутки. */
+  .side { display: contents; }
+  .grid-wrapper { order: 1; }
+  .reset { order: 2; }
+  body { user-select: none; -webkit-user-select: none; }
+  @media (min-aspect-ratio: 13/10) and (min-width: 600px) and (hover: hover),
+         (min-aspect-ratio: 13/10) and (min-width: 600px) and (hover: none) and (max-height: 499px) {
+    :root { --gap: 3px; --cell: clamp(18px, calc((100dvh - 90px) / 10), 46px); }
+    body { min-height: 100dvh; padding: 8px; }
+    .container { flex-direction: row; align-items: center; gap: 20px; padding: 14px 18px; }
+    .side { display: flex; flex-direction: column; align-items: center; gap: 10px; width: clamp(240px, 32vw, 380px); max-height: calc(100dvh - 44px); overflow-y: auto; overflow-x: hidden; padding: 2px; }
+    .grid-wrapper { order: 0; flex: none; }
+    .reset { order: 0; }
+    h1 { font-size: 20px; }
+    .tool { padding: 8px 4px; font-size: 13px; }
+    .menu-panel { flex-wrap: wrap; gap: 4px; }
+    .mode-btn { white-space: nowrap; padding: 6px 10px; }
+    .tool span { display: block; }
+  }
+  /* очень низкое окно (iframe 16:9 около 640×360, телефон в альбомной): ужимаем отступы */
+  @media (min-aspect-ratio: 13/10) and (max-height: 420px) {
+    .side { gap: 5px; }
+    h1 { font-size: 17px; }
+    .rules-btn { width: 22px; height: 22px; font-size: 12px; }
+    #status { font-size: 15px; height: 22px; }
+    .tool { padding: 4px 2px; font-size: 12px; }
+    .hint { font-size: 11px; min-height: 0; }
+    .reset { padding: 6px 16px; font-size: 13px; }
+    .rotate-btn { padding: 4px 12px; }
+    .menu-panel { padding: 3px; }
+    .mode-btn, .lang-btn { padding: 4px 8px; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
 
 <div id="splash"><img src="assets/logo-dark.png" alt="Path Connect"></div>
-<script>setTimeout(function(){var e=document.getElementById("splash");e.classList.add("hide");setTimeout(function(){e.remove()},700)},2200)</script>
+<script>(function(){var e=document.getElementById("splash"),d=false;function go(){if(d)return;d=true;e.classList.add("hide");setTimeout(function(){e.remove()},700)}setTimeout(go,2200);e.addEventListener("pointerdown",go)})()</script>
 
 <div class="container">
+ <div class="side">
   <div class="title-row">
     <h1>Path Connect</h1>
     <button class="rules-btn" id="rulesBtn" title="Правила игры">?</button>
@@ -141,8 +176,9 @@
   </div>
   <div class="hint" id="hint"></div>
   <button class="rotate-btn" id="rotateBtn" hidden>↻ Повернуть стену</button>
-  <div class="grid-wrapper"><div class="grid" id="grid"></div></div>
   <button class="reset" id="reset">Перезапустить матч</button>
+ </div>
+  <div class="grid-wrapper"><div class="grid" id="grid"></div></div>
 </div>
 
 <div class="overlay" id="rulesOverlay">
@@ -485,5 +521,7 @@
 <script src="ai-engine.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script src="online.js"></script>
+<script src="dict.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>

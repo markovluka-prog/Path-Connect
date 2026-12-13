@@ -1,0 +1,99 @@
+ru	en	zh	es	de	fr
+Красный (Вы)	Red (You)	红方（你）	Rojo (Tú)	Rot (Du)	Rouge (Vous)
+Красный	Red	红方	Rojo	Rot	Rouge
+ИИ думает...	AI is thinking...	AI 思考中...	La IA piensa...	KI denkt nach...	L’IA réfléchit...
+Синий	Blue	蓝方	Azul	Blau	Bleu
+Использовано	Used	已用完	Agotado	Verbraucht	Épuisé
+1 доступна	1 left	剩 1 个	Queda 1	1 übrig	1 restante
+1 доступна (3кл)	1 left (3 cells)	剩 1 个（3 格）	Queda 1 (3 casillas)	1 übrig (3 Felder)	1 restant (3 cases)
+ИИ ищет пути и считает веса...	The AI is searching paths and weighing moves...	AI 正在寻找路径并计算权重...	La IA busca caminos y calcula pesos...	Die KI sucht Wege und wägt Züge ab...	L’IA cherche des chemins et pèse les coups...
+Стена (3 клетки): тап — показать, второй тап — поставить	Wall (3 cells): tap to preview, tap again to place	墙（3 格）：点一下预览，再点一下放置	Muro (3 casillas): toca para ver, toca otra vez para colocar	Mauer (3 Felder): tippen = Vorschau, nochmal tippen = setzen	Mur (3 cases) : touchez pour voir, touchez encore pour poser
+Стена (3 клетки). [R] для разворота	Wall (3 cells). Press [R] to rotate	墙（3 格）。按 [R] 旋转	Muro (3 casillas). [R] para girar	Mauer (3 Felder). [R] zum Drehen	Mur (3 cases). [R] pour pivoter
+Ваш ход.	Your move.	轮到你了。	Tu turno.	Du bist dran.	À vous de jouer.
+Красного	Red	红方	a Rojo	Rot	Rouge
+Синего	Blue	蓝方	a Azul	Blau	Bleu
+обоих	both	双方	a ambos	beide	les deux joueurs
+сам себя	themselves	自己	su propio camino	sich selbst	son propre chemin
+{0} запер {1} — запирать нельзя, это поражение.	{0} trapped {1} — sealing a path off completely is a loss.	{0}把{1}困死了——不能彻底封死路线，这将判负。	{0} bloqueó {1} — no se puede cerrar el paso del todo: es una derrota.	{0} hat {1} eingesperrt — Einsperren ist verboten, das ist eine Niederlage.	{0} a bloqué {1} — verrouiller est interdit, c’est une défaite.
+Ничья! Доска заполнена.	Draw! The board is full.	平局！棋盘已满。	¡Empate! El tablero está lleno.	Unentschieden! Das Brett ist voll.	Match nul ! Le plateau est plein.
+Правила игры	Game rules	游戏规则	Reglas del juego	Spielregeln	Règles du jeu
+👥 1 на 1	👥 1 vs 1	👥 1 对 1	👥 1 contra 1	👥 1 gegen 1	👥 1 contre 1
+🧠 Против ИИ	🧠 vs AI	🧠 对战 AI	🧠 Contra IA	🧠 Gegen KI	🧠 Contre l’IA
+🟢 Фигура	🟢 Piece	🟢 棋子	🟢 Ficha	🟢 Stein	🟢 Pion
+Безлимитно	Unlimited	不限	Ilimitado	Unbegrenzt	Illimité
+⭐ Звезда	⭐ Star	⭐ 星星	⭐ Estrella	⭐ Stern	⭐ Étoile
+🧱 Стена	🧱 Wall	🧱 墙	🧱 Muro	🧱 Mauer	🧱 Mur
+↻ Повернуть стену	↻ Rotate wall	↻ 旋转墙	↻ Girar muro	↻ Mauer drehen	↻ Pivoter le mur
+Перезапустить матч	Restart match	重新开始	Reiniciar partida	Neustart	Recommencer
+Path Connect — правила	Path Connect — Rules	Path Connect — 规则	Path Connect — Reglas	Path Connect — Regeln	Path Connect — Règles
+Цель	Goal	目标	Objetivo	Ziel	But
+Первым построить непрерывную цепочку из своих фигур, соединяющую ваш флаг с флагом соперника. Красный соединяет 🔴→🔵, синий — 🔵→🔴.	Be the first to build an unbroken chain of your pieces linking your flag to your opponent’s flag. Red links 🔴→🔵, blue links 🔵→🔴.	率先用己方棋子连成一条不间断的链，把你的旗帜与对手的旗帜连起来。红方连接 🔴→🔵，蓝方连接 🔵→🔴。	Sé el primero en construir una cadena continua de tus fichas que una tu bandera con la del rival. El rojo une 🔴→🔵 y el azul, 🔵→🔴.	Baue als Erster eine lückenlose Kette aus deinen Steinen, die deine Flagge mit der Flagge des Gegners verbindet. Rot verbindet 🔴→🔵, Blau 🔵→🔴.	Soyez le premier à bâtir une chaîne ininterrompue de vos pions reliant votre drapeau à celui de l’adversaire. Le rouge relie 🔴→🔵, le bleu 🔵→🔴.
+Ход	Turn	回合	Turno	Zug	Tour
+Игроки ходят по очереди. За ход вы ставите одну фигуру на любую свободную клетку (стена занимает 3 клетки сразу). Любую пустую клетку может занять любой игрок.	Players take turns. On your turn you place one piece on any empty cell (a wall takes 3 cells at once). Any player may take any empty cell.	双方轮流行动。每回合在任意空格放一个棋子（墙一次占 3 格）。任何空格双方都可以占用。	Los jugadores se turnan. En tu turno colocas una ficha en cualquier casilla libre (el muro ocupa 3 casillas a la vez). Cualquier jugador puede ocupar cualquier casilla vacía.	Die Spieler sind abwechselnd am Zug. Pro Zug setzt du einen Stein auf ein beliebiges freies Feld (eine Mauer belegt 3 Felder auf einmal). Jedes leere Feld darf von beiden belegt werden.	Les joueurs jouent à tour de rôle. À votre tour, vous posez un pion sur n’importe quelle case libre (un mur occupe 3 cases d’un coup). Toute case vide peut être prise par n’importe quel joueur.
+Соединение	Connecting	连接	Conexión	Verbindung	Liaison
+Свои фигуры считаются связанными, если стоят <b>рядом по горизонтали или вертикали</b>.	Your pieces are linked if they are <b>side by side horizontally or vertically</b>.	己方棋子在<b>水平或垂直方向相邻</b>时视为相连。	Tus fichas están conectadas si están <b>una junto a otra en horizontal o vertical</b>.	Deine Steine sind verbunden, wenn sie <b>waagerecht oder senkrecht nebeneinander</b> liegen.	Vos pions sont reliés s’ils sont <b>côte à côte à l’horizontale ou à la verticale</b>.
+По <b>диагонали</b> связь работает только через <b>звезду</b> (хотя бы одна из двух соседних клеток — звезда).	A <b>diagonal</b> link works only through a <b>star</b> (at least one of the two neighboring cells must be a star).	<b>对角线</b>方向只有通过<b>星星</b>才能连接（相邻两格中至少有一个是星星）。	En <b>diagonal</b> solo se conecta a través de una <b>estrella</b> (al menos una de las dos casillas vecinas debe ser estrella).	<b>Diagonal</b> verbindet nur über einen <b>Stern</b> (mindestens eines der beiden benachbarten Felder muss ein Stern sein).	En <b>diagonale</b>, la liaison ne passe que par une <b>étoile</b> (au moins l’une des deux cases voisines doit être une étoile).
+Цепочка засчитана, когда она непрерывно тянется от одного флага до другого.	The chain counts once it runs unbroken from one flag to the other.	链条从一面旗帜不间断地延伸到另一面旗帜时，即告成功。	La cadena cuenta cuando va sin interrupción de una bandera a la otra.	Die Kette zählt, sobald sie lückenlos von einer Flagge zur anderen reicht.	La chaîne est validée dès qu’elle relie sans interruption un drapeau à l’autre.
+🔒 <b>Запирать нельзя:</b> если после вашего хода кто-то (соперник или вы сами) уже не может соединить флаги даже со звездой — вы сразу проигрываете. Мешать можно, перекрывать наглухо — нет.	🔒 <b>No trapping:</b> if after your move anyone (your opponent or you) can no longer connect their flags, even with a star, you lose at once. You may obstruct, but not seal off completely.	🔒 <b>禁止封死：</b>如果你走完后，任何一方（对手或你自己）即使使用星星也无法再连接旗帜，你立即判负。可以阻挡，但不能彻底堵死。	🔒 <b>Prohibido encerrar:</b> si tras tu jugada alguien (el rival o tú mismo) ya no puede unir sus banderas ni con una estrella, pierdes al instante. Se puede estorbar, pero no bloquear del todo.	🔒 <b>Nicht einsperren:</b> Kann nach deinem Zug jemand (Gegner oder du selbst) die Flaggen nicht mehr verbinden, auch nicht mit einem Stern, verlierst du sofort. Behindern ist erlaubt, komplett abriegeln nicht.	🔒 <b>Interdit d’enfermer :</b> si, après votre coup, quelqu’un (l’adversaire ou vous-même) ne peut plus relier ses drapeaux, même avec une étoile, vous perdez aussitôt. On peut gêner, mais pas verrouiller complètement.
+Фигуры	Pieces	棋子	Fichas	Steine	Pions
+<span class="legend-icon">🟢</span> <b>Фигура</b> — обычный элемент, ставится без ограничений.	<span class="legend-icon">🟢</span> <b>Piece</b> — the basic element, can be placed freely.	<span class="legend-icon">🟢</span> <b>棋子</b> — 基本元素，可随意放置。	<span class="legend-icon">🟢</span> <b>Ficha</b> — el elemento básico, se coloca sin restricciones.	<span class="legend-icon">🟢</span> <b>Stein</b> — das Grundelement, ohne Einschränkung setzbar.	<span class="legend-icon">🟢</span> <b>Pion</b> — l’élément de base, se pose sans restriction.
+<span class="legend-icon">⭐</span> <b>Звезда</b> — 1 за партию. Даёт диагональные связи — путь может идти «наискосок».	<span class="legend-icon">⭐</span> <b>Star</b> — 1 per game. Gives diagonal links, so a path can run “crosswise”.	<span class="legend-icon">⭐</span> <b>星星</b> — 每局 1 个。提供对角连接，路径可以“斜着走”。	<span class="legend-icon">⭐</span> <b>Estrella</b> — 1 por partida. Permite conexiones en diagonal: el camino puede ir “de lado a lado”.	<span class="legend-icon">⭐</span> <b>Stern</b> — 1 pro Partie. Erlaubt diagonale Verbindungen — der Weg darf „quer“ verlaufen.	<span class="legend-icon">⭐</span> <b>Étoile</b> — 1 par partie. Offre des liaisons en diagonale : le chemin peut aller « en biais ».
+<span class="legend-icon">🧱</span> <b>Стена</b> — 1 за партию, занимает 3 клетки в ряд. Блокирует соперника. Клавиша <b>R</b> — повернуть стену. Свой путь стеной перекрывать нельзя.	<span class="legend-icon">🧱</span> <b>Wall</b> — 1 per game, takes 3 cells in a row. Blocks your opponent. Key <b>R</b> rotates the wall. You may not block your own path with a wall.	<span class="legend-icon">🧱</span> <b>墙</b> — 每局 1 个，连续占 3 格。用来阻挡对手。按 <b>R</b> 键旋转墙。不能用墙堵住自己的路线。	<span class="legend-icon">🧱</span> <b>Muro</b> — 1 por partida, ocupa 3 casillas en fila. Bloquea al rival. La tecla <b>R</b> gira el muro. No puedes cerrar tu propio camino con un muro.	<span class="legend-icon">🧱</span> <b>Mauer</b> — 1 pro Partie, belegt 3 Felder in einer Reihe. Blockiert den Gegner. Taste <b>R</b> dreht die Mauer. Den eigenen Weg darfst du nicht mit einer Mauer versperren.	<span class="legend-icon">🧱</span> <b>Mur</b> — 1 par partie, occupe 3 cases alignées. Bloque l’adversaire. La touche <b>R</b> fait pivoter le mur. Vous ne pouvez pas barrer votre propre chemin avec un mur.
+Режимы	Modes	模式	Modos	Modi	Modes
+<b>👥 1 на 1</b> — двое за одним экраном.	<b>👥 1 vs 1</b> — two players on one screen.	<b>👥 1 对 1</b> — 两人共用一个屏幕。	<b>👥 1 contra 1</b> — dos jugadores en una pantalla.	<b>👥 1 gegen 1</b> — zwei Spieler an einem Bildschirm.	<b>👥 1 contre 1</b> — deux joueurs sur le même écran.
+<b>🧠 Против ИИ</b> — вы играете красным против ИИ. ИИ ищет все кратчайшие пути (свои и ваши, со звездой и стеной), не ходит туда, где запер бы кого-то, и выбирает ход по весам: блок вашего пути и развитие своего.	<b>🧠 vs AI</b> — you play red against the AI. The AI searches all shortest paths (its own and yours, with star and wall), never moves where it would trap someone, and picks a move by weights: blocking your path versus developing its own.	<b>🧠 对战 AI</b> — 你执红方对战 AI。AI 会搜索所有最短路径（双方的，含星星和墙），不会走出把谁困死的一步，并按权重选择落子：阻挡你的路线，或推进自己的路线。	<b>🧠 Contra IA</b> — juegas con rojo contra la IA. La IA busca todos los caminos más cortos (suyos y tuyos, con estrella y muro), no juega donde encerraría a alguien y elige la jugada por pesos: bloquear tu camino o avanzar el suyo.	<b>🧠 Gegen KI</b> — du spielst Rot gegen die KI. Die KI sucht alle kürzesten Wege (ihre und deine, mit Stern und Mauer), zieht nie dorthin, wo sie jemanden einsperren würde, und wählt den Zug nach Gewichtung: deinen Weg blockieren oder den eigenen ausbauen.	<b>🧠 Contre l’IA</b> — vous jouez le rouge contre l’IA. L’IA cherche tous les plus courts chemins (les siens et les vôtres, avec étoile et mur), ne joue jamais là où elle enfermerait quelqu’un et choisit son coup par pondération : bloquer votre chemin ou développer le sien.
+Понятно, играем!	Got it, let’s play!	明白了，开始！	¡Entendido, a jugar!	Verstanden, los geht’s!	Compris, on joue !
+Supabase не загрузился (нет интернета?)	Supabase failed to load (no internet?)	Supabase 加载失败（没有网络？）	Supabase no se cargó (¿sin internet?)	Supabase konnte nicht geladen werden (kein Internet?)	Supabase n’a pas pu se charger (pas d’internet ?)
+🌐 Онлайн	🌐 Online	🌐 在线	🌐 En línea	🌐 Online	🌐 En ligne
+🎲 Ищем случайного соперника…	🎲 Looking for a random opponent…	🎲 正在寻找随机对手…	🎲 Buscando rival aleatorio…	🎲 Suche zufälligen Gegner…	🎲 Recherche d’un adversaire aléatoire…
+🚪 Отменить поиск	🚪 Cancel search	🚪 取消搜索	🚪 Cancelar búsqueda	🚪 Suche abbrechen	🚪 Annuler la recherche
+🎲 Случайный матч	🎲 Random match	🎲 随机对战	🎲 Partida aleatoria	🎲 Zufallsspiel	🎲 Match aléatoire
+📋 Ссылка	📋 Link	📋 链接	📋 Enlace	📋 Link	📋 Lien
+Вы	You	你	Tú	Du	Vous
+Соперник	Opponent	对手	Rival	Gegner	Adversaire
+🚪 Выйти из игры	🚪 Leave game	🚪 退出游戏	🚪 Salir	🚪 Spiel verlassen	🚪 Quitter
+Случайный соперник	Random opponent	随机对手	Rival aleatorio	Zufallsgegner	Adversaire aléatoire
+Найти игрока онлайн	Find a player online	在线匹配玩家	Busca un jugador en línea	Spieler online finden	Trouver un joueur en ligne
+Создать комнату	Create room	创建房间	Crear sala	Raum erstellen	Créer un salon
+Код для друга	Code for a friend	发给朋友的代码	Código para un amigo	Code für Freunde	Code pour un ami
+КОД	CODE	代码	CÓD.	CODE	CODE
+Войти →	Join →	加入 →	Entrar →	Beitreten →	Rejoindre →
+подключение…	connecting…	连接中…	conectando…	verbinde…	connexion…
+отключился	disconnected	已断开	desconectado	getrennt	déconnecté
+ждём…	waiting…	等待中…	esperando…	warte…	on attend…
+в сети	online	在线	en línea	online	en ligne
+Код — 4 символа	Code is 4 characters	代码为 4 个字符	El código tiene 4 caracteres	Code hat 4 Zeichen	Le code fait 4 caractères
+Выйти из партии?	Leave the game?	退出本局？	¿Salir de la partida?	Partie verlassen?	Quitter la partie ?
+Вы вышли из игры	You left the game	你已退出游戏	Has salido de la partida	Du hast das Spiel verlassen	Vous avez quitté la partie
+📋 Ссылка скопирована	📋 Link copied	📋 链接已复制	📋 Enlace copiado	📋 Link kopiert	📋 Lien copié
+Ссылка на комнату:	Room link:	房间链接：	Enlace de la sala:	Raum-Link:	Lien du salon :
+Сыграем в Path Connect? Код комнаты:	Shall we play Path Connect? Room code:	一起玩 Path Connect 吗？房间代码：	¿Jugamos a Path Connect? Código de sala:	Spielen wir Path Connect? Raumcode:	On joue à Path Connect ? Code du salon :
+Не удалось подключиться к лобби	Couldn’t connect to the lobby	无法连接到大厅	No se pudo conectar al lobby	Verbindung zur Lobby fehlgeschlagen	Impossible de se connecter au lobby
+🔁 Реванш! Цвета поменялись	🔁 Rematch! Colors swapped	🔁 再来一局！颜色已互换	🔁 ¡Revancha! Colores cambiados	🔁 Revanche! Farben getauscht	🔁 Revanche ! Couleurs échangées
+Нет связи с сервером	No connection to the server	无法连接服务器	Sin conexión con el servidor	Keine Verbindung zum Server	Pas de connexion au serveur
+Комната занята — там уже двое	Room is full — two players already	房间已满——里面已有两人	Sala llena: ya hay dos jugadores	Raum belegt — es sind schon zwei drin	Salon complet : ils sont déjà deux
+Соперник подключился!	Opponent connected!	对手已连接！	¡El rival se ha conectado!	Gegner ist verbunden!	L’adversaire est connecté !
+Соперник вернулся	Opponent is back	对手回来了	El rival ha vuelto	Gegner ist zurück	L’adversaire est de retour
+Соперник отключился	Opponent disconnected	对手已断开	El rival se ha desconectado	Gegner hat die Verbindung verloren	L’adversaire s’est déconnecté
+⏱ Время вышло — ваш ход пропущен	⏱ Time’s up — your move was skipped	⏱ 时间到——本回合已跳过	⏱ Se acabó el tiempo: turno omitido	⏱ Zeit abgelaufen — dein Zug wurde übersprungen	⏱ Temps écoulé — votre tour est passé
+⏱ Соперник не успел — ваш ход	⏱ Opponent ran out of time — your move	⏱ 对手超时——轮到你了	⏱ El rival se quedó sin tiempo: tu turno	⏱ Gegner war zu langsam — du bist dran	⏱ L’adversaire a manqué de temps — à vous
+🔁 Реванш (цвета меняются)	🔁 Rematch (colors swap)	🔁 再来一局（互换颜色）	🔁 Revancha (cambio de colores)	🔁 Revanche (Farben tauschen)	🔁 Revanche (couleurs inversées)
+Вы победили! 🎉	You won! 🎉	你赢了！🎉	¡Has ganado! 🎉	Du hast gewonnen! 🎉	Vous avez gagné ! 🎉
+Соперник победил 😔	Opponent won 😔	对手获胜 😔	Ganó el rival 😔	Gegner hat gewonnen 😔	L’adversaire a gagné 😔
+Соперник вас запер — вы победили! 🔒	The opponent trapped you — you win! 🔒	对手把你困死了——你赢了！🔒	El rival te encerró: ¡ganas! 🔒	Der Gegner hat dich eingesperrt — du gewinnst! 🔒	L’adversaire vous a enfermé — vous gagnez ! 🔒
+Вы заперли соперника — поражение 🔒	You trapped your opponent — you lose 🔒	你把对手困死了——判负 🔒	Encerraste al rival: derrota 🔒	Du hast den Gegner eingesperrt — Niederlage 🔒	Vous avez enfermé l’adversaire — défaite 🔒
+🎲 Поиск соперника…	🎲 Searching for an opponent…	🎲 正在寻找对手…	🎲 Buscando rival…	🎲 Gegnersuche…	🎲 Recherche d’un adversaire…
+Как только кто-то зайдёт — игра начнётся.	The game starts as soon as someone joins.	有人加入后游戏立即开始。	La partida empieza en cuanto alguien entre.	Das Spiel startet, sobald jemand beitritt.	La partie commence dès que quelqu’un arrive.
+Случайный игрок или комната с другом по коду.	A random player, or a room with a friend by code.	随机玩家，或用代码和朋友开房间。	Un jugador al azar o una sala con un amigo por código.	Zufälliger Spieler oder Raum mit einem Freund per Code.	Un joueur au hasard ou un salon avec un ami via un code.
+⏳ Ждём соперника…	⏳ Waiting for opponent…	⏳ 等待对手…	⏳ Esperando al rival…	⏳ Warte auf Gegner…	⏳ En attente de l’adversaire…
+Соперник отключился — ждём, пока вернётся.	Opponent disconnected — waiting for them to come back.	对手已断开——等待其返回。	El rival se desconectó: esperamos a que vuelva.	Der Gegner ist getrennt — wir warten auf die Rückkehr.	L’adversaire s’est déconnecté — on attend son retour.
+Подключаемся…	Connecting…	连接中…	Conectando…	Verbinde…	Connexion…
+Отправьте другу код {0} или ссылку.	Send your friend the code {0} or the link.	把代码 {0} 或链接发给朋友。	Envía a tu amigo el código {0} o el enlace.	Schick deinem Freund den Code {0} oder den Link.	Envoyez à votre ami le code {0} ou le lien.
+Ваш ход	Your move	轮到你	Tu turno	Du bist dran	À vous
+Ход соперника	Opponent’s move	对手回合	Turno del rival	Gegner ist dran	Tour de l’adversaire
+Соперник думает… У каждого 15 секунд на ход.	Opponent is thinking… Each side has 15 seconds per move.	对手思考中…每回合 15 秒。	El rival está pensando… Cada uno tiene 15 segundos por turno.	Gegner überlegt… Jeder hat 15 Sekunden pro Zug.	L’adversaire réfléchit… 15 secondes par tour.
+Соедините свой флаг с чужим. 15 секунд на ход!	Connect your flag to theirs. 15 seconds per move!	把你的旗帜连到对方旗帜。每回合 15 秒！	Une tu bandera con la del rival. ¡15 segundos por turno!	Verbinde deine Flagge mit der gegnerischen. 15 Sekunden pro Zug!	Reliez votre drapeau à celui d’en face. 15 secondes par tour !
+Партия ещё идёт. Начать заново?	The game is still going. Start over?	本局仍在进行。要重新开始吗？	La partida sigue en curso. ¿Empezar de nuevo?	Die Partie läuft noch. Neu starten?	La partie est en cours. Recommencer ?
+Победил {0}! 🎉	{0} wins! 🎉	{0}获胜！🎉	¡Gana {0}! 🎉	{0} gewinnt! 🎉	{0} gagne ! 🎉
+Победил {0}! 🔒	{0} wins! 🔒	{0}获胜！🔒	¡Gana {0}! 🔒	{0} gewinnt! 🔒	{0} gagne ! 🔒
+Комната	Room	房间	Sala	Raum	Salon
