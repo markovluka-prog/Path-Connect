@@ -485,7 +485,7 @@
     function pickAIMove(r){
       const best = r.s3.move, list = r.s2.list;
       if (aiLevel === 'hard' || r.s3.reason === 'win' || list.length < 2) return best;
-      const p = aiLevel === 'easy' ? 0.7 : 0.3, span = aiLevel === 'easy' ? 10 : 4;
+      const p = aiLevel === 'easy' ? 0.85 : 0.3, span = aiLevel === 'easy' ? 10 : 4;
       if (Math.random() >= p) return best;
       const pool = list.slice(0, span).filter(m => m !== best);
       return pool.length ? pool[Math.floor(Math.random() * pool.length)] : best;
