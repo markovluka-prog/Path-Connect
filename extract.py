@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # Что сканируем. ai-engine.js и ai-lab.html — лаборатория разработчика, не игра.
-SOURCES = ['index.html', 'online.js']
+SOURCES = ['index.html', 'online.js', 'cg.js']
 TSV = ROOT / 'i18n' / 'dict.tsv'
 IGNORE = ROOT / 'i18n' / 'ignore.txt'     # строки, которые переводить не нужно
 LANGS = ['en', 'zh', 'es', 'de', 'fr']

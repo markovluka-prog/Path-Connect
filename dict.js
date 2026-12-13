@@ -685,5 +685,180 @@ window.I18N_DICT = {
   "es": "Sala",
   "de": "Raum",
   "fr": "Salon"
+ },
+ "Соедините свой флаг с флагом соперника!": {
+  "en": "Connect your flag to the opponent's!",
+  "zh": "把你的旗子与对手的旗子连起来！",
+  "es": "¡Conecta tu bandera con la del rival!",
+  "de": "Verbinde deine Flagge mit der des Gegners!",
+  "fr": "Relie ton drapeau à celui de l’adversaire !"
+ },
+ "Звук": {
+  "en": "Sound",
+  "zh": "声音",
+  "es": "Sonido",
+  "de": "Ton",
+  "fr": "Son"
+ },
+ "🎲 Классика": {
+  "en": "🎲 Classic",
+  "zh": "🎲 经典",
+  "es": "🎲 Clásico",
+  "de": "🎲 Klassisch",
+  "fr": "🎲 Classique"
+ },
+ "🚫⭐ Без звезды": {
+  "en": "🚫⭐ No star",
+  "zh": "🚫⭐ 无星星",
+  "es": "🚫⭐ Sin estrella",
+  "de": "🚫⭐ Ohne Stern",
+  "fr": "🚫⭐ Sans étoile"
+ },
+ "🚫🧱 Без стены": {
+  "en": "🚫🧱 No wall",
+  "zh": "🚫🧱 无墙",
+  "es": "🚫🧱 Sin muro",
+  "de": "🚫🧱 Ohne Mauer",
+  "fr": "🚫🧱 Sans mur"
+ },
+ "✅ Задание дня": {
+  "en": "✅ Daily",
+  "zh": "✅ 每日挑战",
+  "es": "✅ Reto diario",
+  "de": "✅ Tagesziel",
+  "fr": "✅ Défi du jour"
+ },
+ "📅 Задание дня": {
+  "en": "📅 Daily",
+  "zh": "📅 每日挑战",
+  "es": "📅 Reto diario",
+  "de": "📅 Tagesziel",
+  "fr": "📅 Défi du jour"
+ },
+ "Выключено": {
+  "en": "Off",
+  "zh": "已关闭",
+  "es": "Desactivado",
+  "de": "Aus",
+  "fr": "Désactivé"
+ },
+ "Пропустить подсказки": {
+  "en": "Skip tips",
+  "zh": "跳过提示",
+  "es": "Omitir consejos",
+  "de": "Tipps überspringen",
+  "fr": "Passer les conseils"
+ },
+ "Нажмите на клетку рядом с красным флагом — отсюда начнётся ваш путь": {
+  "en": "Tap a cell next to the red flag — your path starts there",
+  "zh": "点击红旗旁边的格子——你的路线从这里开始",
+  "es": "Toca una casilla junto a la bandera roja: tu camino empieza ahí",
+  "de": "Tippe auf ein Feld neben der roten Flagge – dort beginnt dein Weg",
+  "fr": "Touche une case à côté du drapeau rouge : ton chemin commence là"
+ },
+ "Отлично! Продолжайте цепочку к синему флагу — ИИ будет мешать": {
+  "en": "Nice! Keep chaining toward the blue flag — the AI will try to block you",
+  "zh": "很好！继续向蓝旗延伸——AI会来阻挡你",
+  "es": "¡Bien! Sigue la cadena hacia la bandera azul: la IA intentará bloquearte",
+  "de": "Super! Baue die Kette zur blauen Flagge weiter – die KI wird dich blockieren",
+  "fr": "Bien ! Continue la chaîne vers le drapeau bleu : l’IA va te bloquer"
+ },
+ "Попробуйте ⭐ звезду (диагональные связи) или 🧱 стену (блок из 3 клеток)": {
+  "en": "Try ⭐ Star (diagonal links) or 🧱 Wall (blocks 3 cells)",
+  "zh": "试试 ⭐ 星星（斜向连接）或 🧱 墙（封住3格）",
+  "es": "Prueba ⭐ Estrella (enlaces en diagonal) o 🧱 Muro (bloquea 3 casillas)",
+  "de": "Probiere ⭐ Stern (diagonale Verbindung) oder 🧱 Mauer (sperrt 3 Felder)",
+  "fr": "Essaie ⭐ Étoile (liens en diagonale) ou 🧱 Mur (bloque 3 cases)"
+ },
+ "Реклама…": {
+  "en": "Advertisement…",
+  "zh": "广告…",
+  "es": "Anuncio…",
+  "de": "Werbung…",
+  "fr": "Publicité…"
+ },
+ "▶ Ещё раз": {
+  "en": "▶ Play again",
+  "zh": "▶ 再来一局",
+  "es": "▶ Otra vez",
+  "de": "▶ Nochmal",
+  "fr": "▶ Rejouer"
+ },
+ "Посмотреть поле": {
+  "en": "View board",
+  "zh": "查看棋盘",
+  "es": "Ver el tablero",
+  "de": "Brett ansehen",
+  "fr": "Voir le plateau"
+ },
+ "Ничья!": {
+  "en": "Draw!",
+  "zh": "平局！",
+  "es": "¡Empate!",
+  "de": "Unentschieden!",
+  "fr": "Égalité !"
+ },
+ "ИИ победил 😔": {
+  "en": "The AI wins 😔",
+  "zh": "AI获胜 😔",
+  "es": "Gana la IA 😔",
+  "de": "Die KI gewinnt 😔",
+  "fr": "L’IA gagne 😔"
+ },
+ "Реванш одним нажатием!": {
+  "en": "Rematch in one tap!",
+  "zh": "一键复仇！",
+  "es": "¡Revancha con un toque!",
+  "de": "Revanche mit einem Tipp!",
+  "fr": "Revanche en un clic !"
+ },
+ "🎯 Серия побед: {0} из {1}": {
+  "en": "🎯 Win streak: {0} of {1}",
+  "zh": "🎯 连胜：{0} / {1}",
+  "es": "🎯 Racha de victorias: {0} de {1}",
+  "de": "🎯 Siegesserie: {0} von {1}",
+  "fr": "🎯 Série de victoires : {0} sur {1}"
+ },
+ "✅ Задание дня выполнено. Дней подряд: {0}": {
+  "en": "✅ Daily challenge done. Days in a row: {0}",
+  "zh": "✅ 每日挑战已完成。连续天数：{0}",
+  "es": "✅ Reto diario completado. Días seguidos: {0}",
+  "de": "✅ Tagesziel erreicht. Tage in Folge: {0}",
+  "fr": "✅ Défi du jour terminé. Jours d’affilée : {0}"
+ },
+ "📅 Задание дня: победите ИИ": {
+  "en": "📅 Daily challenge: beat the AI",
+  "zh": "📅 每日挑战：战胜AI",
+  "es": "📅 Reto diario: vence a la IA",
+  "de": "📅 Tagesziel: besiege die KI",
+  "fr": "📅 Défi du jour : bats l’IA"
+ },
+ "Игроков онлайн сейчас нет — играем с ботом": {
+  "en": "No players online right now — playing against a bot",
+  "zh": "目前没有在线玩家——与机器人对战",
+  "es": "No hay jugadores en línea: jugamos contra un bot",
+  "de": "Gerade keine Spieler online – du spielst gegen einen Bot",
+  "fr": "Aucun joueur en ligne — tu joues contre un bot"
+ },
+ "Код комнаты:": {
+  "en": "Room code:",
+  "zh": "房间代码：",
+  "es": "Código de sala:",
+  "de": "Raumcode:",
+  "fr": "Code du salon :"
+ },
+ "Комната не найдена": {
+  "en": "Room not found",
+  "zh": "未找到房间",
+  "es": "Sala no encontrada",
+  "de": "Raum nicht gefunden",
+  "fr": "Salon introuvable"
+ },
+ "Комната не найдена или уже закрыта": {
+  "en": "Room not found or already closed",
+  "zh": "未找到房间，或房间已关闭",
+  "es": "Sala no encontrada o ya cerrada",
+  "de": "Raum nicht gefunden oder bereits geschlossen",
+  "fr": "Salon introuvable ou déjà fermé"
  }
 };

@@ -6,7 +6,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const FILES = ['i18n.js', 'dict.js', 'online.js', 'ai-engine.js', 'tests/i18n.test.js', 'tests/check-syntax.js', 'scripts/build-www.mjs'];
+const FILES = ['i18n.js', 'dict.js', 'online.js', 'cg.js', 'ai-engine.js', 'tests/i18n.test.js', 'tests/check-syntax.js', 'scripts/build-www.mjs'];
 const HTML = ['index.html', 'ai-lab.html'];
 let bad = 0, n = 0;
 

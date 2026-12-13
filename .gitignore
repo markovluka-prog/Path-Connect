@@ -5,3 +5,4 @@ solver/*.log
 solver/*.json
 www/
 __pycache__/
+crazygames/

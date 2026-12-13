@@ -97,3 +97,28 @@ Supabase не загрузился (нет интернета?)	Supabase failed 
 Победил {0}! 🎉	{0} wins! 🎉	{0}获胜！🎉	¡Gana {0}! 🎉	{0} gewinnt! 🎉	{0} gagne ! 🎉
 Победил {0}! 🔒	{0} wins! 🔒	{0}获胜！🔒	¡Gana {0}! 🔒	{0} gewinnt! 🔒	{0} gagne ! 🔒
 Комната	Room	房间	Sala	Raum	Salon
+Соедините свой флаг с флагом соперника!	Connect your flag to the opponent's!	把你的旗子与对手的旗子连起来！	¡Conecta tu bandera con la del rival!	Verbinde deine Flagge mit der des Gegners!	Relie ton drapeau à celui de l’adversaire !
+Звук	Sound	声音	Sonido	Ton	Son
+🎲 Классика	🎲 Classic	🎲 经典	🎲 Clásico	🎲 Klassisch	🎲 Classique
+🚫⭐ Без звезды	🚫⭐ No star	🚫⭐ 无星星	🚫⭐ Sin estrella	🚫⭐ Ohne Stern	🚫⭐ Sans étoile
+🚫🧱 Без стены	🚫🧱 No wall	🚫🧱 无墙	🚫🧱 Sin muro	🚫🧱 Ohne Mauer	🚫🧱 Sans mur
+✅ Задание дня	✅ Daily	✅ 每日挑战	✅ Reto diario	✅ Tagesziel	✅ Défi du jour
+📅 Задание дня	📅 Daily	📅 每日挑战	📅 Reto diario	📅 Tagesziel	📅 Défi du jour
+Выключено	Off	已关闭	Desactivado	Aus	Désactivé
+Пропустить подсказки	Skip tips	跳过提示	Omitir consejos	Tipps überspringen	Passer les conseils
+Нажмите на клетку рядом с красным флагом — отсюда начнётся ваш путь	Tap a cell next to the red flag — your path starts there	点击红旗旁边的格子——你的路线从这里开始	Toca una casilla junto a la bandera roja: tu camino empieza ahí	Tippe auf ein Feld neben der roten Flagge – dort beginnt dein Weg	Touche une case à côté du drapeau rouge : ton chemin commence là
+Отлично! Продолжайте цепочку к синему флагу — ИИ будет мешать	Nice! Keep chaining toward the blue flag — the AI will try to block you	很好！继续向蓝旗延伸——AI会来阻挡你	¡Bien! Sigue la cadena hacia la bandera azul: la IA intentará bloquearte	Super! Baue die Kette zur blauen Flagge weiter – die KI wird dich blockieren	Bien ! Continue la chaîne vers le drapeau bleu : l’IA va te bloquer
+Попробуйте ⭐ звезду (диагональные связи) или 🧱 стену (блок из 3 клеток)	Try ⭐ Star (diagonal links) or 🧱 Wall (blocks 3 cells)	试试 ⭐ 星星（斜向连接）或 🧱 墙（封住3格）	Prueba ⭐ Estrella (enlaces en diagonal) o 🧱 Muro (bloquea 3 casillas)	Probiere ⭐ Stern (diagonale Verbindung) oder 🧱 Mauer (sperrt 3 Felder)	Essaie ⭐ Étoile (liens en diagonale) ou 🧱 Mur (bloque 3 cases)
+Реклама…	Advertisement…	广告…	Anuncio…	Werbung…	Publicité…
+▶ Ещё раз	▶ Play again	▶ 再来一局	▶ Otra vez	▶ Nochmal	▶ Rejouer
+Посмотреть поле	View board	查看棋盘	Ver el tablero	Brett ansehen	Voir le plateau
+Ничья!	Draw!	平局！	¡Empate!	Unentschieden!	Égalité !
+ИИ победил 😔	The AI wins 😔	AI获胜 😔	Gana la IA 😔	Die KI gewinnt 😔	L’IA gagne 😔
+Реванш одним нажатием!	Rematch in one tap!	一键复仇！	¡Revancha con un toque!	Revanche mit einem Tipp!	Revanche en un clic !
+🎯 Серия побед: {0} из {1}	🎯 Win streak: {0} of {1}	🎯 连胜：{0} / {1}	🎯 Racha de victorias: {0} de {1}	🎯 Siegesserie: {0} von {1}	🎯 Série de victoires : {0} sur {1}
+✅ Задание дня выполнено. Дней подряд: {0}	✅ Daily challenge done. Days in a row: {0}	✅ 每日挑战已完成。连续天数：{0}	✅ Reto diario completado. Días seguidos: {0}	✅ Tagesziel erreicht. Tage in Folge: {0}	✅ Défi du jour terminé. Jours d’affilée : {0}
+📅 Задание дня: победите ИИ	📅 Daily challenge: beat the AI	📅 每日挑战：战胜AI	📅 Reto diario: vence a la IA	📅 Tagesziel: besiege die KI	📅 Défi du jour : bats l’IA
+Игроков онлайн сейчас нет — играем с ботом	No players online right now — playing against a bot	目前没有在线玩家——与机器人对战	No hay jugadores en línea: jugamos contra un bot	Gerade keine Spieler online – du spielst gegen einen Bot	Aucun joueur en ligne — tu joues contre un bot
+Код комнаты:	Room code:	房间代码：	Código de sala:	Raumcode:	Code du salon :
+Комната не найдена	Room not found	未找到房间	Sala no encontrada	Raum nicht gefunden	Salon introuvable
+Комната не найдена или уже закрыта	Room not found or already closed	未找到房间，或房间已关闭	Sala no encontrada o ya cerrada	Raum nicht gefunden oder bereits geschlossen	Salon introuvable ou déjà fermé

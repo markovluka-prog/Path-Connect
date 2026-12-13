@@ -317,7 +317,7 @@ function joinRoom(code, random){
   .on('broadcast', { event: 'rematch' }, ({ payload }) => { if (roomCh === ch) { startRematch(payload.colors); toast('🔁 Реванш! Цвета поменялись'); } })
   .on('presence', { event: 'sync' }, () => { if (roomCh === ch) onRoomPresence(); })
   .subscribe(status => {
-    if (status === 'SUBSCRIBED') ch.track({ id: myId, t: joinT });
+    if (status === 'SUBSCRIBED') ch.track({ id: myId, t: joinT, nick: window.TWCG_NICK || undefined });
     else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { if (roomCh === ch) fail('Нет связи с сервером'); }
   });
 

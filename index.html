@@ -222,7 +222,7 @@
     const hintEl = document.getElementById('hint');
     const toolBtns = [...document.querySelectorAll('.tool')];
     const rotateBtn = document.getElementById('rotateBtn');
-    const isTouch = matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches;
+    let isTouch = matchMedia('(hover: none)').matches || matchMedia('(pointer: coarse)').matches;
     let pendingWall = null;
 
     // Вибрация в iOS-приложении (Capacitor Haptics); в браузере — ничего.
@@ -351,7 +351,7 @@
       });
       if (isBotTurn) hintEl.textContent = 'ИИ ищет пути и считает веса...';
       else if (tool === 'wall') hintEl.textContent = isTouch ? 'Стена (3 клетки): тап — показать, второй тап — поставить' : 'Стена (3 клетки). [R] для разворота';
-      else hintEl.textContent = 'Ваш ход.';
+      else hintEl.textContent = 'Соедините свой флаг с флагом соперника!';
     }
 
     function clearPreview(){ for (const cell of grid.children) cell.classList.remove('preview','badpreview'); }
