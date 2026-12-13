@@ -860,5 +860,26 @@ window.I18N_DICT = {
   "es": "Sala no encontrada o ya cerrada",
   "de": "Raum nicht gefunden oder bereits geschlossen",
   "fr": "Salon introuvable ou déjà fermé"
+ },
+ "Уровень ИИ: Легко": {
+  "en": "AI level: Easy",
+  "zh": "AI难度：简单",
+  "es": "Nivel de IA: Fácil",
+  "de": "KI-Stufe: Leicht",
+  "fr": "Niveau de l’IA : Facile"
+ },
+ "Уровень ИИ: Средне": {
+  "en": "AI level: Medium",
+  "zh": "AI难度：中等",
+  "es": "Nivel de IA: Medio",
+  "de": "KI-Stufe: Mittel",
+  "fr": "Niveau de l’IA : Moyen"
+ },
+ "Уровень ИИ: Сложно": {
+  "en": "AI level: Hard",
+  "zh": "AI难度：困难",
+  "es": "Nivel de IA: Difícil",
+  "de": "KI-Stufe: Schwer",
+  "fr": "Niveau de l’IA : Difficile"
  }
 };

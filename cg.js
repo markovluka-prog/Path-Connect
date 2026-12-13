@@ -22,7 +22,7 @@
 
   // ---------- сохранение: SDK data → запасной localStorage ----------
   const SAVE_KEY = 'tw_save', OLD_LANG_KEY = 'tw_lang';
-  let save = { v: 1, tut: false, snd: true, lang: null, stats: { played: 0, wins: 0, streak: 0, best: 0 }, daily: { last: null, days: 0 } };
+  let save = { v: 1, tut: false, snd: true, lang: null, level: null, stats: { played: 0, wins: 0, streak: 0, best: 0 }, daily: { last: null, days: 0 } };
   const store = {
     get(k) {
       try { if (sdk) { const v = sdk.data.getItem(k); if (v != null) return v; } } catch (e) { /* Progress Save выключен */ }
@@ -133,6 +133,7 @@
   }
   mutBtn.addEventListener('click', () => { mut = MUTS[(MUTS.indexOf(mut) + 1) % MUTS.length]; dailyRun = false; paintRow(); build(); });
   function startDaily() {
+    if (aiLevel === 'easy') setLevel('medium');          // задание дня — не на «Легко»
     dailyRun = true; mut = dailyMut(); internalMode = true;
     try { setMode('ai'); } finally { internalMode = false; }
     paintRow();
@@ -145,6 +146,8 @@
     if (mut === 'nowall') { used.red.wall = true; used.blue.wall = true; }
     updateStatus();
   }
+  const _setLevel = setLevel;
+  setLevel = function (l) { _setLevel(l); save.level = aiLevel; if (ready) saveNow(); };
   const _build = build;
   build = function () { _build(); lastWinner = null; ended = false; matchStart = Date.now(); hideRes(); applyMutator(); };
   const _setMode = setMode;
@@ -235,7 +238,7 @@
       if (lastWinner || over) st.played++;
       if (won) { st.wins++; st.streak++; st.best = Math.max(st.best, st.streak); }
       else if (lost) st.streak = 0;
-      if (won && gameMode === 'ai' && dailyRun && !dailyDone()) {
+      if (won && gameMode === 'ai' && dailyRun && aiLevel !== 'easy' && !dailyDone()) {
         save.daily.days = save.daily.last === utcDay() - 1 ? save.daily.days + 1 : 1;
         save.daily.last = utcDay();
         try { if (sdk) sdk.game.happytime(); } catch (e) { /* не критично */ }
@@ -428,6 +431,8 @@
       if (window.I18N && window.I18N.langs.some(l => l.code === code)) applyLang(code);
     }
     if (window.I18N) window.I18N.onChange(code => { save.lang = code; saveNow(); });
+    // новичкам — средний уровень (в обычной версии по умолчанию «Сложно»)
+    _setLevel(['easy', 'medium', 'hard'].includes(save.level) ? save.level : 'medium');
     ready = true; paintSnd(); paintRow(); saveNow();
     if (sdk) {
       const ip = sdk.game.inviteParams;

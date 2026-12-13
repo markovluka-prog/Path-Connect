@@ -26,6 +26,10 @@
 
   #status { font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 10px; height: 28px; }
   .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px currentColor; }
+  .lvl-btn { background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); padding: 5px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: -6px; }
+  .lvl-btn[hidden] { display: none; }
+  @media (hover: hover) { .lvl-btn:hover { color: var(--text); background: var(--border); } }
+  @media (pointer: coarse) { .lvl-btn { min-height: 44px; } }
   .hint { color: var(--text-muted); font-size: 13px; text-align: center; min-height: 18px; }
 
   .tools { display: flex; gap: 10px; width: 100%; }
@@ -169,6 +173,7 @@
     <button class="mode-btn" onclick="setMode('ai')">🧠 Против ИИ</button>
   </div>
   <div id="status"></div>
+  <button class="lvl-btn" id="lvlBtn" hidden></button>
   <div class="tools">
     <button class="tool" data-tool="normal">🟢 Фигура <span>Безлимитно</span></button>
     <button class="tool" data-tool="star">⭐ Звезда <span id="star-count">1 доступна</span></button>
@@ -331,6 +336,7 @@
 
     function setMode(mode) {
       gameMode = mode;
+      lvlBtn.hidden = mode !== 'ai';
       document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('onclick').includes(mode)));
       build();
     }
@@ -461,10 +467,33 @@
     //  2) веса «блок / развитие», 3) лучший ход.
     //  Визуализация каждого этапа — ai-lab.html.
     // ============================================================
+    // Уровни ИИ: «Сложно» — движок как есть. Ниже — иногда вместо лучшего хода берётся другой
+    // из верхушки списка (все ходы в нём разрешены: ИИ не запирает ни себя, ни соперника).
+    // Выигрыш в один ход ИИ берёт всегда.
+    const LEVELS = ['easy', 'medium', 'hard'];
+    const LEVEL_LABEL = { easy: 'Уровень ИИ: Легко', medium: 'Уровень ИИ: Средне', hard: 'Уровень ИИ: Сложно' };
+    const lvlBtn = document.getElementById('lvlBtn');
+    let aiLevel = 'hard';
+    try { const v = localStorage.getItem('tw_level'); if (LEVELS.includes(v)) aiLevel = v; } catch (e) {}
+    function setLevel(l){
+      if (!LEVELS.includes(l)) return;
+      aiLevel = l; lvlBtn.textContent = LEVEL_LABEL[l];
+      try { localStorage.setItem('tw_level', l); } catch (e) {}
+    }
+    lvlBtn.addEventListener('click', () => setLevel(LEVELS[(LEVELS.indexOf(aiLevel) + 1) % 3]));
+    lvlBtn.textContent = LEVEL_LABEL[aiLevel];
+    function pickAIMove(r){
+      const best = r.s3.move, list = r.s2.list;
+      if (aiLevel === 'hard' || r.s3.reason === 'win' || list.length < 2) return best;
+      const p = aiLevel === 'easy' ? 0.7 : 0.3, span = aiLevel === 'easy' ? 10 : 4;
+      if (Math.random() >= p) return best;
+      const pool = list.slice(0, span).filter(m => m !== best);
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : best;
+    }
     function makeAIMove() {
       const r = window.AIEngine.analyze('blue', board, used);
       if (!r.s3) { finishTurn(); return; }
-      const m = r.s3.move, type = m.kind === 'star' ? 'star' : m.kind === 'wall' ? 'wall' : 'normal';
+      const m = pickAIMove(r), type = m.kind === 'star' ? 'star' : m.kind === 'wall' ? 'wall' : 'normal';
       m.cells.forEach(c => { board[c] = { owner: 'blue', type }; renderCell(c); });
       if (type !== 'normal') used.blue[type] = true;
       finishTurn();

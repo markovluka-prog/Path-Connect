@@ -122,3 +122,6 @@ Supabase не загрузился (нет интернета?)	Supabase failed 
 Код комнаты:	Room code:	房间代码：	Código de sala:	Raumcode:	Code du salon :
 Комната не найдена	Room not found	未找到房间	Sala no encontrada	Raum nicht gefunden	Salon introuvable
 Комната не найдена или уже закрыта	Room not found or already closed	未找到房间，或房间已关闭	Sala no encontrada o ya cerrada	Raum nicht gefunden oder bereits geschlossen	Salon introuvable ou déjà fermé
+Уровень ИИ: Легко	AI level: Easy	AI难度：简单	Nivel de IA: Fácil	KI-Stufe: Leicht	Niveau de l’IA : Facile
+Уровень ИИ: Средне	AI level: Medium	AI难度：中等	Nivel de IA: Medio	KI-Stufe: Mittel	Niveau de l’IA : Moyen
+Уровень ИИ: Сложно	AI level: Hard	AI难度：困难	Nivel de IA: Difícil	KI-Stufe: Schwer	Niveau de l’IA : Difficile
