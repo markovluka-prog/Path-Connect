@@ -3,7 +3,7 @@
 //
 //  Подключается ТОЛЬКО в сборке для CrazyGames (python3 cg.py), где выставлен
 //  window.TWCG = true. В обычную сборку / iOS файл не входит.
-//  Ничего не переписывает в игре: оборачивает функции по имени так же, как online.js.
+//  Ничего не переписывает в игре: оборачивает функции index.html по имени.
 //  Вне доменов CrazyGames SDK отключён — игра работает и без него (sdk = null).
 // ============================================================
 (function () {
@@ -76,7 +76,6 @@
   const css = document.createElement('style');
   css.textContent = `
   .cg-row { display: flex; gap: 6px; width: 100%; justify-content: center; flex-wrap: wrap; }
-  .cg-row[hidden] { display: none; }
   .cg-btn { background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); padding: 6px 12px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
   @media (hover: hover) { .cg-btn:hover { color: var(--text); background: var(--border); } }
   .cg-btn.done { color: var(--accent); }
@@ -102,24 +101,8 @@
   .cg-res .cg-alt[hidden] { display: none; }
   .cg-res .cg-av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 4px; }
   @media (max-height: 420px) { .cg-res .cg-ico { display: none; } .cg-res .cg-goal { margin-top: 8px; padding: 6px 10px; } }
-  .cg-privacy { width: 100%; max-width: 440px; text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
-  .cg-privacy a { color: var(--text-muted); text-decoration: underline; white-space: nowrap; }
-  @media (hover: hover) { .cg-privacy a:hover { color: var(--text); } }
-  .online-panel[hidden] + .cg-privacy { display: none; }
   `;
   document.head.appendChild(css);
-
-  // уведомление о конфиденциальности под онлайн-панелью: ник уходит на свой сервер (Supabase), а это
-  // «данные сверх событий SDK» — CrazyGames требует простое уведомление без блокирующего окна (User Consent).
-  // Ставится соседом панели, а не внутрь: renderPanel() перезаписывает её innerHTML. Видна только вместе с панелью (CSS выше).
-  const PRIVACY_URL = 'https://markovluka-prog.github.io/Path-Connect/privacy.html';
-  const privacy = document.createElement('div'); privacy.className = 'cg-privacy';
-  const privacyTxt = document.createElement('span'); privacyTxt.textContent = 'Соперник видит ваш ник';
-  const privacyLink = document.createElement('a');
-  privacyLink.href = PRIVACY_URL; privacyLink.target = '_blank'; privacyLink.rel = 'noopener noreferrer';
-  privacyLink.textContent = 'Политика конфиденциальности';
-  privacy.append('🔒 ', privacyTxt, ' · ', privacyLink);
-  panel.after(privacy);
 
   // кнопка звука рядом с «?»
   const sndBtn = document.createElement('button');
@@ -145,7 +128,6 @@
     mutBtn.textContent = MUT_LABEL[mut];
     dailyBtn.textContent = dailyDone() ? '✅ Задание дня' : '📅 Задание дня';
     dailyBtn.classList.toggle('done', dailyDone());
-    row.hidden = gameMode === 'online';
   }
   mutBtn.addEventListener('click', () => { mut = MUTS[(MUTS.indexOf(mut) + 1) % MUTS.length]; dailyRun = false; paintRow(); build(); });
   function startDaily() {
@@ -157,7 +139,6 @@
   dailyBtn.addEventListener('click', startDaily);
 
   function applyMutator() {
-    if (gameMode === 'online') return;
     if (mut === 'nostar') { used.red.star = true; used.blue.star = true; }
     if (mut === 'nowall') { used.red.wall = true; used.blue.wall = true; }
     updateStatus();
@@ -171,10 +152,8 @@
   const _updateStatus = updateStatus;
   updateStatus = function () {
     _updateStatus();
-    if (gameMode !== 'online') {
-      if (mut === 'nostar') $('star-count').textContent = 'Выключено';
-      if (mut === 'nowall') $('wall-count').textContent = 'Выключено';
-    }
+    if (mut === 'nostar') $('star-count').textContent = 'Выключено';
+    if (mut === 'nowall') $('wall-count').textContent = 'Выключено';
     tutShown = ''; tutorialTick();
   };
   const _dw = declareWin, _dlw = declareLockWin;
@@ -242,14 +221,14 @@
   </div>`;
   document.body.appendChild(res);
   function hideRes() { clearTimeout(resTimer); resTimer = 0; resOpen = false; res.classList.remove('open'); }
-  const humanColor = () => gameMode === 'ai' ? 'red' : gameMode === 'online' ? myColor : null;
+  const humanColor = () => gameMode === 'ai' ? 'red' : null;
   const goalFor = s => [3, 5, 10, 20, 50].find(g => g > s) || s + 10;
 
   function onEnd() {
     ended = true;
     const me = humanColor();
     const won = me && lastWinner === me, lost = me && lastWinner && lastWinner !== me;
-    if (me) {                                           // статистика только против ИИ и онлайн
+    if (me) {                                           // статистика только против ИИ
       const st = save.stats;
       if (lastWinner || over) st.played++;
       if (won) { st.wins++; st.streak++; st.best = Math.max(st.best, st.streak); }
@@ -272,7 +251,7 @@
     const st = save.stats;
     let ico = '🤝', title = 'Ничья!', sub = '';
     if (lastWinner) {
-      if (me) { ico = won ? '🏆' : '💪'; title = won ? 'Вы победили! 🎉' : (gameMode === 'ai' ? 'ИИ победил 😔' : 'Соперник победил 😔'); sub = won ? '' : 'Реванш одним нажатием!'; }
+      if (me) { ico = won ? '🏆' : '💪'; title = won ? 'Вы победили! 🎉' : 'ИИ победил 😔'; sub = won ? '' : 'Реванш одним нажатием!'; }
       else { ico = '🏆'; title = `Победил ${lastWinner === 'red' ? 'Красный' : 'Синий'}! 🎉`; }
     }
     $('cgResIco').textContent = ico; $('cgResTitle').textContent = title; $('cgResSub').textContent = sub;
@@ -293,10 +272,7 @@
     hideRes();
     afterBreak(() => {
       if (then) return then();
-      if (gameMode === 'online') {
-        if (!$('reset').hidden) $('reset').click();
-        else if (isRandom) { leaveOnline(); findRandom(); }
-      } else build();
+      build();
     });
   }
   $('cgAgain').addEventListener('click', () => again());
@@ -306,9 +282,7 @@
   // ---------- gameplayStart / gameplayStop ----------
   let playing = false;
   function wantPlay() {
-    if ($('splash') || over || adActive || resOpen || $('rulesOverlay').classList.contains('open')) return false;
-    if (gameMode === 'online') return !!(roomCh && myColor && oppPresent);
-    return true;
+    return !($('splash') || over || adActive || resOpen || $('rulesOverlay').classList.contains('open'));
   }
   function syncGameplay() {
     if (!sdk) return;
@@ -318,97 +292,9 @@
     try { want ? sdk.game.gameplayStart() : sdk.game.gameplayStop(); } catch (e) { /* не критично */ }
   }
 
-  // ---------- онлайн: комнаты CrazyGames, ники, ссылка-приглашение, боты ----------
-  const cleanNick = s => String(s || '').replace(/[<>&"'`]/g, '').slice(0, 20);
-  let lastRoomKey = '', inviteWatch = null, botT = 0;
-  function syncRoom() {
-    if (!sdk) return;
-    const inRoom = !!(roomCh && roomCode);
-    const key = inRoom ? roomCode + '|' + (isRandom ? 'r' : 'p') + '|' + (oppPresent ? 1 : 0) : '';
-    if (key === lastRoomKey) return;
-    const was = lastRoomKey !== ''; lastRoomKey = key;
-    try {
-      if (inRoom) {
-        const r = { roomId: roomCode, isJoinable: !isRandom && !oppPresent };   // случайные матчи по приглашению не открываются
-        if (!isRandom) r.inviteParams = { room: roomCode };
-        sdk.game.updateRoom(r);
-      } else if (was) sdk.game.leftRoom();
-    } catch (e) { lastRoomKey = '!' + key; /* SDK ограничивает частоту (250 мс) — повторим на следующем тике */ }
-  }
-  const _leave = leaveOnline;
-  leaveOnline = function (...a) { clearTimeout(botT); botT = 0; const r = _leave.apply(this, a); syncRoom(); return r; };
-  const _join = joinRoom;
-  joinRoom = function (...a) { const r = _join.apply(this, a); syncRoom(); return r; };
-
-  // боты: если за 7 секунд случайный соперник не нашёлся — играем с ИИ (честно подписано)
-  function botFallback() {
-    botT = 0;
-    if (gameMode !== 'online' || oppPresent || myColor) return;
-    leaveOnline(); internalMode = false; setMode('ai');
-    toast('Игроков онлайн сейчас нет — играем с ботом');
-  }
-  // сервер недоступен при поиске случайного соперника — тоже играем с ботом, а не показываем ошибку
-  const _fail = fail;
-  fail = function (e) {
-    const searching = gameMode === 'online' && (lobbyCh || (roomCh && isRandom)) && !oppPresent;
-    _fail(e);
-    if (searching) botFallback();
-  };
-  const _findRandom = findRandom;
-  findRandom = function (...a) {
-    const r = _findRandom.apply(this, a);
-    if (!botT) botT = setTimeout(() => { if (lobbyCh || (roomCh && isRandom)) botFallback(); else botT = 0; }, 7000);
-    return r;
-  };
-
-  function decorateBar() {
-    const me = $('plMe'), opp = $('plOpp'); if (!me || !opp) return;
-    const setNm = (el, nick) => { const nm = el.querySelector('.nm'); if (nm && nm.textContent !== nick) { nm.textContent = nick; nm.setAttribute('data-no-i18n', ''); } };
-    if (user && user.username) {
-      setNm(me, cleanNick(user.username));
-      const av = me.querySelector('.av');
-      if (av && /^https:\/\//.test(user.profilePictureUrl || '') && !av.querySelector('img')) {
-        av.textContent = ''; const im = document.createElement('img'); im.alt = ''; im.src = user.profilePictureUrl; im.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover';
-        av.appendChild(im);
-      }
-    }
-    const o = roomCh ? presenceList(roomCh).find(p => p.id !== myId) : null;
-    if (o && o.nick) setNm(opp, cleanNick(o.nick));
-  }
-  const _umb = updateMatchBar;
-  updateMatchBar = function () { _umb(); decorateBar(); };
-
-  // «Ссылка» — приглашение CrazyGames вместо адреса страницы
-  panel.addEventListener('click', e => {
-    const a = e.target.closest('[data-a="copy"]'); if (!a) return;
-    e.stopImmediatePropagation();
-    if (!roomCode) return;
-    Promise.resolve(sdk ? sdk.game.inviteLink({ room: roomCode }) : null).then(link => {
-      if (!link) return toast('Код комнаты: ' + roomCode);
-      return navigator.clipboard.writeText(link).then(() => toast('📋 Ссылка скопирована'), () => toast('Код комнаты: ' + roomCode));
-    }).catch(() => toast('Код комнаты: ' + roomCode));
-  }, true);
-
-  function joinInvite(code) {
-    code = String(code || '').toUpperCase();
-    if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Комната не найдена'); return; }
-    if (roomCode === code && roomCh) return;
-    inviteWatch = { code, t: Date.now() };
-    setMode('online'); joinRoom(code, false);
-  }
-  function startInstant() {
-    let code = ''; for (let k = 0; k < 4; k++) code += ROOM_ALPHABET[Math.floor(Math.random() * ROOM_ALPHABET.length)];
-    setMode('online'); joinRoom(code, false);               // новая приватная комната с настройками по умолчанию
-  }
-  function watchInvite() {
-    if (!inviteWatch) return;
-    if (roomCode !== inviteWatch.code || oppPresent || myColor) { inviteWatch = null; return; }
-    if (Date.now() - inviteWatch.t > 9000) { inviteWatch = null; netError = 'Комната не найдена или уже закрыта'; leaveOnline(true); }
-  }
-
   // ---------- общий тик ----------
   setInterval(() => {
-    syncGameplay(); syncRoom(); watchInvite();
+    syncGameplay();
     if (ready) { tutorialTick(); if (over && !ended) onEnd(); }
   }, 300);
 
@@ -417,10 +303,9 @@
     if (!window.I18N || !code) return;
     try { window.I18N.setLang(code, { noSave: true }); } catch (e) { /* ничего */ }
   }
+  const cleanNick = s => String(s || '').replace(/[<>&"'`]/g, '').slice(0, 20);
   function setUser(u) {
     user = u && u.username ? { username: cleanNick(u.username), profilePictureUrl: u.profilePictureUrl || '' } : null;
-    window.TWCG_NICK = user ? user.username : '';
-    if (ready) updateMatchBar();
   }
   async function main() {
     const S = window.CrazyGames && window.CrazyGames.SDK;
@@ -430,7 +315,7 @@
       try { const si = sdk.user.systemInfo; if (si && si.device) isTouch = si.device.type !== 'desktop'; } catch (e) { /* остаётся по умолчанию */ }
       try {
         sdkMute = !!sdk.game.settings.muteAudio;
-        sdk.game.addSettingsChangeListener(s => { sdkMute = !!(s && s.muteAudio); paintSnd(); });  // disableChat: в игре нет чата
+        sdk.game.addSettingsChangeListener(s => { sdkMute = !!(s && s.muteAudio); paintSnd(); });
       } catch (e) { /* ничего */ }
       try {
         if (sdk.user.isUserAccountAvailable !== false) {
@@ -450,12 +335,6 @@
     // новичкам — средний уровень (в обычной версии по умолчанию «Сложно»)
     _setLevel(['easy', 'medium', 'hard'].includes(save.level) ? save.level : 'medium');
     ready = true; paintSnd(); paintRow(); saveNow();
-    if (sdk) {
-      const ip = sdk.game.inviteParams;
-      if (ip && ip.room) joinInvite(ip.room);
-      else if (sdk.game.isInstantMultiplayer) startInstant();
-      try { sdk.game.addJoinRoomListener(p => joinInvite(p && p.room)); } catch (e) { /* ничего */ }
-    }
     syncGameplay(); tutorialTick();
   }
 

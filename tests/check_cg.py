@@ -8,6 +8,7 @@
 и возвращает управление, muteAudio выключает звук, подсказки обучения исчезают после действия.
 """
 import functools, http.server, re, sys, threading, time
+from urllib.parse import urlparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -21,7 +22,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f'http://127.0.0.1:{srv.server_port}/index.html'
 
 EVENTS = [(r'Requesting gameplay start', 'gameplayStart'), (r'Requesting gameplay stop', 'gameplayStop'),
-          (r'(?i)request(ing)? .*ad.*midgame|midgame.*ad', 'requestAd:midgame'), (r'(?i)update room', 'updateRoom'), (r'(?i)left room', 'leftRoom')]
+          (r'(?i)request(ing)? .*ad.*midgame|midgame.*ad', 'requestAd:midgame')]
 fails = []
 def check(ok, msg):
     print(('  ok   ' if ok else '  FAIL ') + msg)
@@ -40,7 +41,8 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     def open_page(w=907, h=510, q='?useLocalSdk=true', mobile=False):
         ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=mobile, is_mobile=mobile)
-        pg = ctx.new_page(); logs = []; pg.sdk_events = []; pg.sdk_raw = []
+        pg = ctx.new_page(); logs = []; pg.sdk_events = []; pg.sdk_raw = []; pg.hosts = set()
+        pg.on('request', lambda r: pg.hosts.add(urlparse(r.url).hostname))
         def on_console(m):
             if m.type in ('error', 'warning'): logs.append((m.type, m.text))
             txt = m.text.replace('%c', '').split('color: white;')[-1].strip()
@@ -108,29 +110,15 @@ with sync_playwright() as p:
         check(not [l for l in logs if l[0] in ('error', 'pageerror')], f'{nm}: нет ошибок в консоли')
         pg.context.close()
 
-    print('5. Онлайн: Instant Multiplayer, приглашение, комната не найдена, бот')
-    A, la = open_page(q='?useLocalSdk=true&instantJoin=true'); A.wait_for_timeout(4000)
-    code = A.evaluate('roomCode')
-    check(A.evaluate("gameMode") == 'online' and bool(code), f'instantJoin: сразу создана приватная комната {code}')
-    check('updateRoom' in A.sdk_events, 'updateRoom при создании комнаты')
-    B, lb = open_page(q=f'?useLocalSdk=true&czy_invite=true&room={code}'); B.wait_for_timeout(6000)
-    check(B.evaluate('roomCode') == code and bool(B.evaluate('myColor')) and bool(A.evaluate('myColor')), 'заход по приглашению: оба в партии')
-    check(A.sdk_events.count('updateRoom') >= 2, 'комната стала неоткрытой (isJoinable:false) после захода второго: ' + str(A.sdk_events.count('updateRoom')))
-    check(A.sdk_events[-1:] == ['gameplayStart'] or 'gameplayStart' in A.sdk_events, 'gameplayStart когда соперник на месте')
-    nm = A.evaluate("document.querySelector('#plMe .nm').textContent + ' / ' + document.querySelector('#plOpp .nm').textContent")
-    check('User1' in nm, 'ники CrazyGames в панели матча: ' + nm)
-    B.close(); A.wait_for_timeout(500); A.evaluate("document.querySelector('[data-a=leave]') && leaveOnline()"); A.wait_for_timeout(800)
-    check('leftRoom' in A.sdk_events, 'leftRoom при выходе из комнаты')
-    C, lc = open_page(q='?useLocalSdk=true&czy_invite=true&room=ZZZ9'); C.wait_for_timeout(12500)
-    check('closed' in C.inner_text('.online-err') if C.locator('.online-err').count() else False, 'несуществующая комната: понятное сообщение')
-    ctx = br.new_context(viewport={'width': 907, 'height': 510}); D = ctx.new_page(); dl = []
-    D.on('pageerror', lambda e: dl.append(str(e)))
-    ctx.route(re.compile(r'.*supabase\.co.*'), lambda r: r.abort())
-    D.goto(BASE + '?useLocalSdk=true'); D.wait_for_timeout(2500)
-    D.evaluate("setMode('online'); findRandom()"); D.wait_for_timeout(9500)
-    check(D.evaluate('gameMode') == 'ai', 'нет игроков/сервера: ушли в игру с ботом (режим ai)')
-    check(not dl, f'без исключений JS: {dl}')
-    for pg_ in (A, C, D): pg_.context.close()
+    print('5. Онлайна нет: приглашение и instantJoin открывают обычную игру, своего сервера нет')
+    for q in ('?useLocalSdk=true&instantJoin=true', '?useLocalSdk=true&czy_invite=true&room=AB12'):
+        pg, logs = open_page(q=q); pg.wait_for_timeout(3500)
+        check(pg.evaluate('gameMode') == 'ai' and not pg.evaluate("typeof joinRoom !== 'undefined'"), f'{q}: игра против ИИ, онлайн-кода нет')
+        check(not [l for l in logs if l[0] in ('error', 'pageerror')], f'{q}: нет ошибок в консоли')
+        other = sorted(h for h in pg.hosts if h and h != '127.0.0.1' and not h.endswith('crazygames.com'))
+        check(not [h for h in other if 'supabase' in h], f'{q}: запросов к Supabase нет')
+        print('   сторонние адреса (SDK):', other)
+        pg.context.close()
     br.close()
 print('\nОШИБОК:', len(fails)) if fails else print('\nВсе проверки CrazyGames-сборки прошли')
 sys.exit(1 if fails else 0)

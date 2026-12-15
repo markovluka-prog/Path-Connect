@@ -516,7 +516,7 @@
 
     // Тап по клетке. На тач-экране нет наведения, поэтому стена ставится
     // в два тапа: первый показывает превью, второй (по той же клетке) — ставит.
-    // Это UI-слой поверх onClick: сетевые ходы идут напрямую в onClick.
+    // Это UI-слой поверх onClick.
     function onCellTap(i){
       if (isTouch && tool === 'wall' && pendingWall !== i){ pendingWall = i; clearPreview(); onEnter(i); return; }
       pendingWall = null; onClick(i);
@@ -548,8 +548,6 @@
     build();
 </script>
 <script src="ai-engine.js"></script>
-<script src="vendor/supabase.min.js"></script>
-<script src="online.js"></script>
 <script src="dict.js"></script>
 <script src="i18n.js"></script>
 </body>
