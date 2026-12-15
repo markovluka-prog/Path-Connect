@@ -881,5 +881,19 @@ window.I18N_DICT = {
   "es": "Nivel de IA: Difícil",
   "de": "KI-Stufe: Schwer",
   "fr": "Niveau de l’IA : Difficile"
+ },
+ "Соперник видит ваш ник": {
+  "en": "Your opponent sees your nickname",
+  "zh": "对手会看到你的昵称",
+  "es": "Tu rival ve tu nombre",
+  "de": "Dein Gegner sieht deinen Namen",
+  "fr": "Votre adversaire voit votre pseudo"
+ },
+ "Политика конфиденциальности": {
+  "en": "Privacy Policy",
+  "zh": "隐私政策",
+  "es": "Política de privacidad",
+  "de": "Datenschutzerklärung",
+  "fr": "Politique de confidentialité"
  }
 };

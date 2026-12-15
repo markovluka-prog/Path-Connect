@@ -102,8 +102,24 @@
   .cg-res .cg-alt[hidden] { display: none; }
   .cg-res .cg-av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 4px; }
   @media (max-height: 420px) { .cg-res .cg-ico { display: none; } .cg-res .cg-goal { margin-top: 8px; padding: 6px 10px; } }
+  .cg-privacy { width: 100%; max-width: 440px; text-align: center; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+  .cg-privacy a { color: var(--text-muted); text-decoration: underline; white-space: nowrap; }
+  @media (hover: hover) { .cg-privacy a:hover { color: var(--text); } }
+  .online-panel[hidden] + .cg-privacy { display: none; }
   `;
   document.head.appendChild(css);
+
+  // уведомление о конфиденциальности под онлайн-панелью: ник уходит на свой сервер (Supabase), а это
+  // «данные сверх событий SDK» — CrazyGames требует простое уведомление без блокирующего окна (User Consent).
+  // Ставится соседом панели, а не внутрь: renderPanel() перезаписывает её innerHTML. Видна только вместе с панелью (CSS выше).
+  const PRIVACY_URL = 'https://markovluka-prog.github.io/Path-Connect/privacy.html';
+  const privacy = document.createElement('div'); privacy.className = 'cg-privacy';
+  const privacyTxt = document.createElement('span'); privacyTxt.textContent = 'Соперник видит ваш ник';
+  const privacyLink = document.createElement('a');
+  privacyLink.href = PRIVACY_URL; privacyLink.target = '_blank'; privacyLink.rel = 'noopener noreferrer';
+  privacyLink.textContent = 'Политика конфиденциальности';
+  privacy.append('🔒 ', privacyTxt, ' · ', privacyLink);
+  panel.after(privacy);
 
   // кнопка звука рядом с «?»
   const sndBtn = document.createElement('button');
