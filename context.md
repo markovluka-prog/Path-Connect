@@ -5,7 +5,7 @@
 ## Что сделано
 - Правило: кто **запер** кого-либо (соперника или себя) — проигрывает (`canStillConnect`, `declareLockWin`).
 - Анимация линии пути при победе (`findWinPath`, `drawWinLine`).
-- Онлайн через Supabase Realtime (`online.js`), таймаут хода 15 с.
+- Онлайн-режим (Supabase) удалён 2026-12-15 вместе с `online.js`, `vendor/` и разделами политики: внешних сервисов, кроме SDK CrazyGames в сборке для CrazyGames, нет.
 - Мобильная вёрстка, стена в 2 тапа + кнопка поворота, вибрация (Capacitor Haptics).
 - iOS: `ios/` (Capacitor 7, SPM), `assets/` иконка/сплэш, `appstore/` метаданные и скриншоты.
 - Страницы поддержки: репо My-Projects → `support.pc.html`, `privacy-policy.pc.html`.
@@ -15,8 +15,7 @@
 - Лука дорабатывает ИИ сам — логику ИИ без запроса не трогать.
 
 ## Что нельзя ломать
-- `online.js` оборачивает по имени: onClick, onEnter, build, setMode, updateStatus, declareWin, declareLockWin; читает board, current, over, tool, used, wallDir, flags, toolBtns, statusEl, hintEl, COLORS, gameMode.
-- Сетевые ходы идут через оригинальный `onClick` — UI-логику тапов держать в `onCellTap`.
-- `finishTurn()` должен быть безопасен без хода (таймаут = пропуск).
-- `.env` (service_role) никогда не коммитить; в `online.js` — только anon-ключ.
+- `cg.js` оборачивает по имени: haptic, build, setMode, setLevel, updateStatus, declareWin, declareLockWin; читает board, used, over, tool, flags, gameMode, aiLevel, winPath, toolBtns, hintEl, grid, isTouch.
+- UI-логику тапов держать в `onCellTap`, правила хода — в `onClick`.
+- `finishTurn()` должен быть безопасен без хода (ИИ без ходов пропускает).
 - После правок веб-файлов: `npm run ios:sync`.

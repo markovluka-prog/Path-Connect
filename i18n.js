@@ -262,7 +262,7 @@
     }
 
     // ───────────── подгонка длинных надписей по ширине ─────────────
-    const FIT_SELECTOR = env.fitSelector || '.mode-btn, .tool, .reset, .rotate-btn, .btn, .lobby-card, .lang-btn, .modal .close, #status, .hint';
+    const FIT_SELECTOR = env.fitSelector || '.mode-btn, .tool, .reset, .rotate-btn, .lang-btn, .modal .close, #status, .hint';
     let fitQueued = false;
     function scheduleFit() {
       if (fitQueued || !env.raf || !doc.querySelectorAll) return;

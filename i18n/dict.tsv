@@ -43,60 +43,9 @@ Path Connect — правила	Path Connect — Rules	Path Connect — 规则	P
 <b>👥 1 на 1</b> — двое за одним экраном.	<b>👥 1 vs 1</b> — two players on one screen.	<b>👥 1 对 1</b> — 两人共用一个屏幕。	<b>👥 1 contra 1</b> — dos jugadores en una pantalla.	<b>👥 1 gegen 1</b> — zwei Spieler an einem Bildschirm.	<b>👥 1 contre 1</b> — deux joueurs sur le même écran.
 <b>🧠 Против ИИ</b> — вы играете красным против ИИ. ИИ ищет все кратчайшие пути (свои и ваши, со звездой и стеной), не ходит туда, где запер бы кого-то, и выбирает ход по весам: блок вашего пути и развитие своего.	<b>🧠 vs AI</b> — you play red against the AI. The AI searches all shortest paths (its own and yours, with star and wall), never moves where it would trap someone, and picks a move by weights: blocking your path versus developing its own.	<b>🧠 对战 AI</b> — 你执红方对战 AI。AI 会搜索所有最短路径（双方的，含星星和墙），不会走出把谁困死的一步，并按权重选择落子：阻挡你的路线，或推进自己的路线。	<b>🧠 Contra IA</b> — juegas con rojo contra la IA. La IA busca todos los caminos más cortos (suyos y tuyos, con estrella y muro), no juega donde encerraría a alguien y elige la jugada por pesos: bloquear tu camino o avanzar el suyo.	<b>🧠 Gegen KI</b> — du spielst Rot gegen die KI. Die KI sucht alle kürzesten Wege (ihre und deine, mit Stern und Mauer), zieht nie dorthin, wo sie jemanden einsperren würde, und wählt den Zug nach Gewichtung: deinen Weg blockieren oder den eigenen ausbauen.	<b>🧠 Contre l’IA</b> — vous jouez le rouge contre l’IA. L’IA cherche tous les plus courts chemins (les siens et les vôtres, avec étoile et mur), ne joue jamais là où elle enfermerait quelqu’un et choisit son coup par pondération : bloquer votre chemin ou développer le sien.
 Понятно, играем!	Got it, let’s play!	明白了，开始！	¡Entendido, a jugar!	Verstanden, los geht’s!	Compris, on joue !
-Supabase не загрузился (нет интернета?)	Supabase failed to load (no internet?)	Supabase 加载失败（没有网络？）	Supabase no se cargó (¿sin internet?)	Supabase konnte nicht geladen werden (kein Internet?)	Supabase n’a pas pu se charger (pas d’internet ?)
-🌐 Онлайн	🌐 Online	🌐 在线	🌐 En línea	🌐 Online	🌐 En ligne
-🎲 Ищем случайного соперника…	🎲 Looking for a random opponent…	🎲 正在寻找随机对手…	🎲 Buscando rival aleatorio…	🎲 Suche zufälligen Gegner…	🎲 Recherche d’un adversaire aléatoire…
-🚪 Отменить поиск	🚪 Cancel search	🚪 取消搜索	🚪 Cancelar búsqueda	🚪 Suche abbrechen	🚪 Annuler la recherche
-🎲 Случайный матч	🎲 Random match	🎲 随机对战	🎲 Partida aleatoria	🎲 Zufallsspiel	🎲 Match aléatoire
-📋 Ссылка	📋 Link	📋 链接	📋 Enlace	📋 Link	📋 Lien
-Вы	You	你	Tú	Du	Vous
-Соперник	Opponent	对手	Rival	Gegner	Adversaire
-🚪 Выйти из игры	🚪 Leave game	🚪 退出游戏	🚪 Salir	🚪 Spiel verlassen	🚪 Quitter
-Случайный соперник	Random opponent	随机对手	Rival aleatorio	Zufallsgegner	Adversaire aléatoire
-Найти игрока онлайн	Find a player online	在线匹配玩家	Busca un jugador en línea	Spieler online finden	Trouver un joueur en ligne
-Создать комнату	Create room	创建房间	Crear sala	Raum erstellen	Créer un salon
-Код для друга	Code for a friend	发给朋友的代码	Código para un amigo	Code für Freunde	Code pour un ami
-КОД	CODE	代码	CÓD.	CODE	CODE
-Войти →	Join →	加入 →	Entrar →	Beitreten →	Rejoindre →
-подключение…	connecting…	连接中…	conectando…	verbinde…	connexion…
-отключился	disconnected	已断开	desconectado	getrennt	déconnecté
-ждём…	waiting…	等待中…	esperando…	warte…	on attend…
-в сети	online	在线	en línea	online	en ligne
-Код — 4 символа	Code is 4 characters	代码为 4 个字符	El código tiene 4 caracteres	Code hat 4 Zeichen	Le code fait 4 caractères
-Выйти из партии?	Leave the game?	退出本局？	¿Salir de la partida?	Partie verlassen?	Quitter la partie ?
-Вы вышли из игры	You left the game	你已退出游戏	Has salido de la partida	Du hast das Spiel verlassen	Vous avez quitté la partie
-📋 Ссылка скопирована	📋 Link copied	📋 链接已复制	📋 Enlace copiado	📋 Link kopiert	📋 Lien copié
-Ссылка на комнату:	Room link:	房间链接：	Enlace de la sala:	Raum-Link:	Lien du salon :
-Сыграем в Path Connect? Код комнаты:	Shall we play Path Connect? Room code:	一起玩 Path Connect 吗？房间代码：	¿Jugamos a Path Connect? Código de sala:	Spielen wir Path Connect? Raumcode:	On joue à Path Connect ? Code du salon :
-Не удалось подключиться к лобби	Couldn’t connect to the lobby	无法连接到大厅	No se pudo conectar al lobby	Verbindung zur Lobby fehlgeschlagen	Impossible de se connecter au lobby
-🔁 Реванш! Цвета поменялись	🔁 Rematch! Colors swapped	🔁 再来一局！颜色已互换	🔁 ¡Revancha! Colores cambiados	🔁 Revanche! Farben getauscht	🔁 Revanche ! Couleurs échangées
-Нет связи с сервером	No connection to the server	无法连接服务器	Sin conexión con el servidor	Keine Verbindung zum Server	Pas de connexion au serveur
-Комната занята — там уже двое	Room is full — two players already	房间已满——里面已有两人	Sala llena: ya hay dos jugadores	Raum belegt — es sind schon zwei drin	Salon complet : ils sont déjà deux
-Соперник подключился!	Opponent connected!	对手已连接！	¡El rival se ha conectado!	Gegner ist verbunden!	L’adversaire est connecté !
-Соперник вернулся	Opponent is back	对手回来了	El rival ha vuelto	Gegner ist zurück	L’adversaire est de retour
-Соперник отключился	Opponent disconnected	对手已断开	El rival se ha desconectado	Gegner hat die Verbindung verloren	L’adversaire s’est déconnecté
-⏱ Время вышло — ваш ход пропущен	⏱ Time’s up — your move was skipped	⏱ 时间到——本回合已跳过	⏱ Se acabó el tiempo: turno omitido	⏱ Zeit abgelaufen — dein Zug wurde übersprungen	⏱ Temps écoulé — votre tour est passé
-⏱ Соперник не успел — ваш ход	⏱ Opponent ran out of time — your move	⏱ 对手超时——轮到你了	⏱ El rival se quedó sin tiempo: tu turno	⏱ Gegner war zu langsam — du bist dran	⏱ L’adversaire a manqué de temps — à vous
-🔁 Реванш (цвета меняются)	🔁 Rematch (colors swap)	🔁 再来一局（互换颜色）	🔁 Revancha (cambio de colores)	🔁 Revanche (Farben tauschen)	🔁 Revanche (couleurs inversées)
 Вы победили! 🎉	You won! 🎉	你赢了！🎉	¡Has ganado! 🎉	Du hast gewonnen! 🎉	Vous avez gagné ! 🎉
-Соперник победил 😔	Opponent won 😔	对手获胜 😔	Ganó el rival 😔	Gegner hat gewonnen 😔	L’adversaire a gagné 😔
-Соперник вас запер — вы победили! 🔒	The opponent trapped you — you win! 🔒	对手把你困死了——你赢了！🔒	El rival te encerró: ¡ganas! 🔒	Der Gegner hat dich eingesperrt — du gewinnst! 🔒	L’adversaire vous a enfermé — vous gagnez ! 🔒
-Вы заперли соперника — поражение 🔒	You trapped your opponent — you lose 🔒	你把对手困死了——判负 🔒	Encerraste al rival: derrota 🔒	Du hast den Gegner eingesperrt — Niederlage 🔒	Vous avez enfermé l’adversaire — défaite 🔒
-🎲 Поиск соперника…	🎲 Searching for an opponent…	🎲 正在寻找对手…	🎲 Buscando rival…	🎲 Gegnersuche…	🎲 Recherche d’un adversaire…
-Как только кто-то зайдёт — игра начнётся.	The game starts as soon as someone joins.	有人加入后游戏立即开始。	La partida empieza en cuanto alguien entre.	Das Spiel startet, sobald jemand beitritt.	La partie commence dès que quelqu’un arrive.
-Случайный игрок или комната с другом по коду.	A random player, or a room with a friend by code.	随机玩家，或用代码和朋友开房间。	Un jugador al azar o una sala con un amigo por código.	Zufälliger Spieler oder Raum mit einem Freund per Code.	Un joueur au hasard ou un salon avec un ami via un code.
-⏳ Ждём соперника…	⏳ Waiting for opponent…	⏳ 等待对手…	⏳ Esperando al rival…	⏳ Warte auf Gegner…	⏳ En attente de l’adversaire…
-Соперник отключился — ждём, пока вернётся.	Opponent disconnected — waiting for them to come back.	对手已断开——等待其返回。	El rival se desconectó: esperamos a que vuelva.	Der Gegner ist getrennt — wir warten auf die Rückkehr.	L’adversaire s’est déconnecté — on attend son retour.
-Подключаемся…	Connecting…	连接中…	Conectando…	Verbinde…	Connexion…
-Отправьте другу код {0} или ссылку.	Send your friend the code {0} or the link.	把代码 {0} 或链接发给朋友。	Envía a tu amigo el código {0} o el enlace.	Schick deinem Freund den Code {0} oder den Link.	Envoyez à votre ami le code {0} ou le lien.
-Ваш ход	Your move	轮到你	Tu turno	Du bist dran	À vous
-Ход соперника	Opponent’s move	对手回合	Turno del rival	Gegner ist dran	Tour de l’adversaire
-Соперник думает… У каждого 15 секунд на ход.	Opponent is thinking… Each side has 15 seconds per move.	对手思考中…每回合 15 秒。	El rival está pensando… Cada uno tiene 15 segundos por turno.	Gegner überlegt… Jeder hat 15 Sekunden pro Zug.	L’adversaire réfléchit… 15 secondes par tour.
-Соедините свой флаг с чужим. 15 секунд на ход!	Connect your flag to theirs. 15 seconds per move!	把你的旗帜连到对方旗帜。每回合 15 秒！	Une tu bandera con la del rival. ¡15 segundos por turno!	Verbinde deine Flagge mit der gegnerischen. 15 Sekunden pro Zug!	Reliez votre drapeau à celui d’en face. 15 secondes par tour !
-Партия ещё идёт. Начать заново?	The game is still going. Start over?	本局仍在进行。要重新开始吗？	La partida sigue en curso. ¿Empezar de nuevo?	Die Partie läuft noch. Neu starten?	La partie est en cours. Recommencer ?
 Победил {0}! 🎉	{0} wins! 🎉	{0}获胜！🎉	¡Gana {0}! 🎉	{0} gewinnt! 🎉	{0} gagne ! 🎉
 Победил {0}! 🔒	{0} wins! 🔒	{0}获胜！🔒	¡Gana {0}! 🔒	{0} gewinnt! 🔒	{0} gagne ! 🔒
-Комната	Room	房间	Sala	Raum	Salon
 Соедините свой флаг с флагом соперника!	Connect your flag to the opponent's!	把你的旗子与对手的旗子连起来！	¡Conecta tu bandera con la del rival!	Verbinde deine Flagge mit der des Gegners!	Relie ton drapeau à celui de l’adversaire !
 Звук	Sound	声音	Sonido	Ton	Son
 🎲 Классика	🎲 Classic	🎲 经典	🎲 Clásico	🎲 Klassisch	🎲 Classique
@@ -118,12 +67,6 @@ Supabase не загрузился (нет интернета?)	Supabase failed 
 🎯 Серия побед: {0} из {1}	🎯 Win streak: {0} of {1}	🎯 连胜：{0} / {1}	🎯 Racha de victorias: {0} de {1}	🎯 Siegesserie: {0} von {1}	🎯 Série de victoires : {0} sur {1}
 ✅ Задание дня выполнено. Дней подряд: {0}	✅ Daily challenge done. Days in a row: {0}	✅ 每日挑战已完成。连续天数：{0}	✅ Reto diario completado. Días seguidos: {0}	✅ Tagesziel erreicht. Tage in Folge: {0}	✅ Défi du jour terminé. Jours d’affilée : {0}
 📅 Задание дня: победите ИИ	📅 Daily challenge: beat the AI	📅 每日挑战：战胜AI	📅 Reto diario: vence a la IA	📅 Tagesziel: besiege die KI	📅 Défi du jour : bats l’IA
-Игроков онлайн сейчас нет — играем с ботом	No players online right now — playing against a bot	目前没有在线玩家——与机器人对战	No hay jugadores en línea: jugamos contra un bot	Gerade keine Spieler online – du spielst gegen einen Bot	Aucun joueur en ligne — tu joues contre un bot
-Код комнаты:	Room code:	房间代码：	Código de sala:	Raumcode:	Code du salon :
-Комната не найдена	Room not found	未找到房间	Sala no encontrada	Raum nicht gefunden	Salon introuvable
-Комната не найдена или уже закрыта	Room not found or already closed	未找到房间，或房间已关闭	Sala no encontrada o ya cerrada	Raum nicht gefunden oder bereits geschlossen	Salon introuvable ou déjà fermé
 Уровень ИИ: Легко	AI level: Easy	AI难度：简单	Nivel de IA: Fácil	KI-Stufe: Leicht	Niveau de l’IA : Facile
 Уровень ИИ: Средне	AI level: Medium	AI难度：中等	Nivel de IA: Medio	KI-Stufe: Mittel	Niveau de l’IA : Moyen
 Уровень ИИ: Сложно	AI level: Hard	AI难度：困难	Nivel de IA: Difícil	KI-Stufe: Schwer	Niveau de l’IA : Difficile
-Соперник видит ваш ник	Your opponent sees your nickname	对手会看到你的昵称	Tu rival ve tu nombre	Dein Gegner sieht deinen Namen	Votre adversaire voit votre pseudo
-Политика конфиденциальности	Privacy Policy	隐私政策	Política de privacidad	Datenschutzerklärung	Politique de confidentialité

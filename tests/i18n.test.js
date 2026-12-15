@@ -127,7 +127,7 @@ console.log('\n2. Функция t()');
   const E = makeEnv(DICT);
   const { api } = E;
   test('русский (по умолчанию) возвращается без изменений', () => {
-    assert.strictEqual(api.t('Ваш ход'), 'Ваш ход');
+    assert.strictEqual(api.t('Правила игры'), 'Правила игры');
     assert.strictEqual(api.getLang(), 'ru');
   });
   test('точное совпадение, все языки', () => {
@@ -141,7 +141,7 @@ console.log('\n2. Функция t()');
   });
   test('пробелы по краям сохраняются', () => {
     api.setLang('en', { noSave: true });
-    assert.strictEqual(api.t('  Ваш ход\n'), '  Your move\n');
+    assert.strictEqual(api.t('  Правила игры\n'), '  Game rules\n');
   });
   test('шаблон с подстановкой: «Победил Красный! 🎉»', () => {
     api.setLang('en', { noSave: true });
@@ -159,13 +159,13 @@ console.log('\n2. Функция t()');
     assert.strictEqual(api.t('Синий запер сам себя — запирать нельзя, это поражение.'),
       'Bleu a bloqué son propre chemin — verrouiller est interdit, c’est une défaite.');
   });
-  test('шаблон: код комнаты подставляется как есть', () => {
+  test('шаблон: числа подставляются как есть', () => {
     api.setLang('es', { noSave: true });
-    assert.strictEqual(api.t('Отправьте другу код AB12 или ссылку.'), 'Envía a tu amigo el código AB12 o el enlace.');
+    assert.strictEqual(api.t('🎯 Серия побед: 3 из 5'), '🎯 Racha de victorias: 3 de 5');
   });
   test('известная фраза внутри строки (с хвостом)', () => {
     api.setLang('en', { noSave: true });
-    assert.strictEqual(api.t('Сыграем в Path Connect? Код комнаты: AB12'), 'Shall we play Path Connect? Room code: AB12');
+    assert.strictEqual(api.t('Правила игры: Path Connect'), 'Game rules: Path Connect');
   });
   test('неизвестное остаётся как есть; имена не трогаем', () => {
     api.setLang('en', { noSave: true });
@@ -177,7 +177,7 @@ console.log('\n2. Функция t()');
     api.setLang('en', { noSave: true });
     assert.strictEqual(api.t(null), null);
     assert.strictEqual(api.t(15), '15');
-    assert.strictEqual(api.t({ toString() { return 'Ваш ход'; } }), 'Your move');
+    assert.strictEqual(api.t({ toString() { return 'Правила игры'; } }), 'Game rules');
   });
   test('слово внутри другого слова не заменяется', () => {
     api.setLang('en', { noSave: true });
@@ -193,9 +193,9 @@ console.log('\n3. Обход DOM, запоминание исходника, Mut
   const status = h('div', { id: 'status' }, h('span', { class: 'dot' }), ' Красный (Вы)');
   const modeBtn = h('button', { class: 'mode-btn' }, '🧠 Против ИИ');
   const rulesBtn = h('button', { title: 'Правила игры' }, '?');
-  const input = h('input', { placeholder: 'КОД' });
-  const vbtn = h('input', { type: 'button', value: 'Войти →' });
-  const nick = h('span', { 'data-no-i18n': '' }, 'Вы');                    // «ник»: не переводится
+  const input = h('input', { placeholder: 'Звук' });
+  const vbtn = h('input', { type: 'button', value: '▶ Ещё раз' });
+  const nick = h('span', { 'data-no-i18n': '' }, 'Красный');               // «ник»: не переводится
   const unit = h('li', {}, h('span', { class: 'legend-icon' }, '🧱'), ' ', h('b', {}, 'Стена'), ' — 1 за партию, занимает 3 клетки в ряд. Блокирует соперника. Клавиша ', h('b', {}, 'R'), ' — повернуть стену. Свой путь стеной перекрывать нельзя.');
   const tool = h('button', { class: 'tool' }, '🟢 Фигура ', h('span', {}, 'Безлимитно'));
   const sub = h('span', { id: 'star-count' }, '1 доступна');
@@ -210,13 +210,13 @@ console.log('\n3. Обход DOM, запоминание исходника, Mut
     assert.strictEqual(status.textContent, ' Red (You)');
     assert.strictEqual(modeBtn.textContent, '🧠 vs AI');
     assert.strictEqual(rulesBtn.getAttribute('title'), 'Game rules');
-    assert.strictEqual(input.getAttribute('placeholder'), 'CODE');
-    assert.strictEqual(vbtn.getAttribute('value'), 'Join →');
+    assert.strictEqual(input.getAttribute('placeholder'), 'Sound');
+    assert.strictEqual(vbtn.getAttribute('value'), '▶ Play again');
     assert.ok(unit.innerHTML.includes('<b>Wall</b>') && unit.innerHTML.includes('<b>R</b>'), unit.innerHTML);
     assert.strictEqual(tool.textContent, '🟢 Piece Unlimited');
     assert.strictEqual(E.root.getAttribute('lang'), 'en');
   });
-  test('data-no-i18n (ники/имена) не переводится', () => assert.strictEqual(nick.textContent, 'Вы'));
+  test('data-no-i18n (ники/имена) не переводится', () => assert.strictEqual(nick.textContent, 'Красный'));
   test('<span id> с динамическим текстом не пересоздаётся', () => {
     const same = sub;
     api.setLang('de', { noSave: true });
@@ -241,10 +241,10 @@ console.log('\n3. Обход DOM, запоминание исходника, Mut
   });
   test('MutationObserver: новые элементы (childList) переводятся сами', () => {
     api.setLang('de', { noSave: true });
-    const toast = h('div', { class: 'pc-toast' }, '📋 Ссылка скопирована');
-    body.appendChild(toast);
-    api._onMutations([{ type: 'childList', target: body, addedNodes: [toast] }]);
-    assert.strictEqual(toast.textContent, '📋 Link kopiert');
+    const added = h('button', { class: 'cg-alt' }, 'Посмотреть поле');
+    body.appendChild(added);
+    api._onMutations([{ type: 'childList', target: body, addedNodes: [added] }]);
+    assert.strictEqual(added.textContent, 'Brett ansehen');
   });
   test('MutationObserver: статус с подстановкой (innerHTML)', () => {
     api.setLang('en', { noSave: true });
@@ -268,10 +268,10 @@ console.log('\n3. Обход DOM, запоминание исходника, Mut
   });
   test('сохранённый язык применяется при старте', () => {
     const E2 = makeEnv(DICT, 'fr');
-    const t = h('p', {}, 'Ваш ход'); E2.body.appendChild(t);
+    const t = h('p', {}, 'Ничья!'); E2.body.appendChild(t);
     E2.api.start();
     assert.strictEqual(E2.api.getLang(), 'fr');
-    assert.strictEqual(t.textContent, 'À vous');
+    assert.strictEqual(t.textContent, 'Égalité !');
   });
   test('нет сохранённого языка или мусор в localStorage → английский по умолчанию', () => {
     const E3 = makeEnv(DICT, 'xx'); E3.api.start();
@@ -293,13 +293,13 @@ console.log('\n4. Перехват canvas / alert / confirm / prompt / share');
   E.api.setLang('en', { noSave: true });
   const ctx = new E.Ctx();
   test('fillText / strokeText / measureText переводят текст, остальные аргументы целы', () => {
-    ctx.fillText('Ваш ход', 10, 20);
+    ctx.fillText('Ничья!', 10, 20);
     ctx.strokeText('Ничья! Доска заполнена.', 1, 2);
-    const m = ctx.measureText('Ваш ход');
-    assert.deepStrictEqual(E.log.canvas[0], ['fill', 'Your move', 10, 20]);
+    const m = ctx.measureText('Ничья!');
+    assert.deepStrictEqual(E.log.canvas[0], ['fill', 'Draw!', 10, 20]);
     assert.deepStrictEqual(E.log.canvas[1], ['stroke', 'Draw! The board is full.']);
-    assert.deepStrictEqual(E.log.canvas[2], ['measure', 'Your move']);
-    assert.strictEqual(m.width, 'Your move'.length);
+    assert.deepStrictEqual(E.log.canvas[2], ['measure', 'Draw!']);
+    assert.strictEqual(m.width, 'Draw!'.length);
   });
   test('canvas: число и латиница проходят как есть', () => {
     ctx.fillText('42', 0, 0); ctx.fillText('Score', 0, 0);
@@ -307,22 +307,22 @@ console.log('\n4. Перехват canvas / alert / confirm / prompt / share');
     assert.strictEqual(E.log.canvas[4][1], 'Score');
   });
   test('alert / confirm / prompt', () => {
-    E.win.alert('Вы вышли из игры');
-    assert.strictEqual(E.win.confirm('Выйти из партии?'), true);
-    E.win.prompt('Ссылка на комнату:', 'https://x/?room=AB12');
-    assert.deepStrictEqual(E.log.alert, ['You left the game']);
-    assert.deepStrictEqual(E.log.confirm, ['Leave the game?']);
-    assert.deepStrictEqual(E.log.prompt, [['Room link:', 'https://x/?room=AB12']]);   // значение по умолчанию не трогаем
+    E.win.alert('Ничья! Доска заполнена.');
+    assert.strictEqual(E.win.confirm('Пропустить подсказки'), true);
+    E.win.prompt('Звук', 'Красный');
+    assert.deepStrictEqual(E.log.alert, ['Draw! The board is full.']);
+    assert.deepStrictEqual(E.log.confirm, ['Skip tips']);
+    assert.deepStrictEqual(E.log.prompt, [['Sound', 'Красный']]);   // значение по умолчанию не трогаем
   });
   test('navigator.share: text переводится, url остаётся', () => {
-    E.win.navigator.share({ text: 'Сыграем в Path Connect? Код комнаты: AB12', url: 'https://x/?room=AB12' });
-    assert.deepStrictEqual(E.log.share[0], { text: 'Shall we play Path Connect? Room code: AB12', url: 'https://x/?room=AB12' });
+    E.win.navigator.share({ text: 'Правила игры', url: 'https://x/?lang=ru' });
+    assert.deepStrictEqual(E.log.share[0], { text: 'Game rules', url: 'https://x/?lang=ru' });
   });
   test('русский язык: диалоги и canvas не меняются', () => {
     E.api.setLang('ru', { noSave: true });
-    E.win.alert('Вы вышли из игры'); ctx.fillText('Ваш ход', 1, 1);
-    assert.strictEqual(E.log.alert[1], 'Вы вышли из игры');
-    assert.strictEqual(E.log.canvas.pop()[1], 'Ваш ход');
+    E.win.alert('Ничья! Доска заполнена.'); ctx.fillText('Ничья!', 1, 1);
+    assert.strictEqual(E.log.alert[1], 'Ничья! Доска заполнена.');
+    assert.strictEqual(E.log.canvas.pop()[1], 'Ничья!');
   });
 }
 
@@ -360,10 +360,10 @@ console.log('\n6. Длинные надписи на кнопках (оценк�
   // «Визуальная» длина: CJK и эмодзи занимают ~2 символа.
   const vlen = s => Array.from(s).reduce((n, ch) => n + (/[⺀-鿿＀-￯]|\p{Extended_Pictographic}/u.test(ch) ? 2 : 1), 0);
   const GROUPS = {
-    'кнопки режимов (в ряд)':  { max: 16, keys: ['👥 1 на 1', '🧠 Против ИИ', '🌐 Онлайн'] },
+    'кнопки режимов (в ряд)':  { max: 16, keys: ['👥 1 на 1', '🧠 Против ИИ'] },
     'названия фигур':          { max: 14, keys: ['🟢 Фигура', '⭐ Звезда', '🧱 Стена'] },
     'подписи под фигурами':    { max: 24, keys: ['Безлимитно', 'Использовано', '1 доступна', '1 доступна (3кл)'] },
-    'прочие кнопки':           { max: 32, keys: ['Перезапустить матч', '↻ Повернуть стену', 'Понятно, играем!', '🔁 Реванш (цвета меняются)', '🚪 Выйти из игры', '🚪 Отменить поиск', '📋 Ссылка', 'Войти →', 'Создать комнату', 'Случайный соперник', '🎲 Случайный матч'] },
+    'прочие кнопки':           { max: 32, keys: ['Перезапустить матч', '↻ Повернуть стену', 'Понятно, играем!', '▶ Ещё раз', 'Посмотреть поле', 'Пропустить подсказки'] },
   };
   for (const [group, { max, keys }] of Object.entries(GROUPS)) {
     test(group + ': ≤ ' + max + ' знаков во всех языках', () => {

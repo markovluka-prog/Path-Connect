@@ -39,7 +39,7 @@ JS_OVERFLOW = """() => {
   if (vw / vh >= 1.3 && vw >= 600 && document.documentElement.scrollHeight > vh + 1) res.push('PAGE vscroll ' + document.documentElement.scrollHeight + ' > ' + vh);
   if (document.documentElement.scrollWidth > vw + 1) res.push('PAGE scrollW ' + document.documentElement.scrollWidth + ' > ' + vw);
   const vis = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; };
-  for (const el of document.querySelectorAll('button, .tool, .hint, #status, .modal h2, .modal h3, .modal p, .modal li, .pc-toast.show, .online-err, .pl, .lobby-card b, .lobby-card small, .menu-panel, .tools')) {
+  for (const el of document.querySelectorAll('button, .tool, .hint, #status, .modal h2, .modal h3, .modal p, .modal li, .menu-panel, .tools')) {
     if (!vis(el) || el.closest('.overlay:not(.open)')) continue;
     const r = el.getBoundingClientRect();
     const why = [];
@@ -48,7 +48,7 @@ JS_OVERFLOW = """() => {
     if (r.right > vw + 1 || r.left < -1) why.push('offscreen [' + Math.round(r.left) + ',' + Math.round(r.right) + '] vw=' + vw);
     let p = el.parentElement;
     while (p && getComputedStyle(p).display === 'contents') p = p.parentElement;   // обёртка .side в портрете
-    if (p && !el.matches('.pc-toast')) { const pr = p.getBoundingClientRect(); if (r.right > pr.right + 1.5 || r.left < pr.left - 1.5) why.push('outside parent'); }
+    if (p) { const pr = p.getBoundingClientRect(); if (r.right > pr.right + 1.5 || r.left < pr.left - 1.5) why.push('outside parent'); }
     if (why.length) res.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + '.' + el.className) + ' «' + el.textContent.trim().slice(0, 40) + '» ' + why.join('; '));
   }
   return [...new Set(res)];
@@ -57,7 +57,6 @@ JS_OVERFLOW = """() => {
 STATES = {
   'pvp+wall': "setMode('pvp'); document.querySelector('[data-tool=wall]').click();",
   'ai': "setMode('ai');",
-  'online-lobby': "setMode('online');",
 }
 
 
@@ -109,9 +108,6 @@ def main():
             seen_cyr, seen_over = set(), {}
             for state, code in STATES.items():
                 page.evaluate(code)
-                if state == 'online-lobby':
-                    page.evaluate("document.querySelector('[data-a=join]') && (document.getElementById('roomInput').value='AB', document.querySelector('[data-a=join]').click())")
-                    page.evaluate("toast('⏱ Время вышло — ваш ход пропущен')")
                 page.wait_for_timeout(250)
                 for (w, h) in VIEWPORTS:
                     page.set_viewport_size({'width': w, 'height': h})
