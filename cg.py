@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'crazygames'
 ZIP = OUT / 'path-connect-crazygames.zip'
 SDK_URL = 'https://sdk.crazygames.com/crazygames-sdk-v3.js'
-FILES = ['ai-engine.js', 'online.js', 'cg.js', 'dict.js', 'i18n.js', 'vendor/supabase.min.js', 'assets/logo-dark.png']
+FILES = ['ai-engine.js', 'online.js', 'cg.js', 'dict.js', 'i18n.js', 'vendor/supabase.min.js',
+         'vendor/THIRD_PARTY_LICENSES.txt', 'assets/logo-dark.png']   # лицензии MIT/Apache обязаны лежать рядом с библиотекой
 LIMIT_MB = 20          # цель для мобильной главной (жёсткий лимит CrazyGames — 50 МБ)
 
 

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f1a">
+<title>Path Connect: Privacy Policy and Licenses</title>
+<style>
+  :root { --bg: #0f0f1a; --surface: #1e1e2f; --border: #313244; --text: #cdd6f4; --muted: #9399b2; --accent: #a6e3a1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 44px 0 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); font-size: 14px; }
+  nav a { margin-right: 16px; }
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Path Connect: Privacy Policy and Licenses</h1>
+  <p class="muted">Last updated: 15 December 2026</p>
+  <nav><a href="#privacy">Privacy Policy</a><a href="#licenses">Licenses</a></nav>
+
+  <h2 id="privacy">Privacy Policy</h2>
+  <p>This policy explains what data the Path Connect game sends when you play it, including on CrazyGames.</p>
+
+  <h3>Who is responsible</h3>
+  <p>Alexander Markov, <a href="mailto:alexander.markov.p@gmail.com">alexander.markov.p@gmail.com</a>.</p>
+
+  <h3>Offline modes</h3>
+  <p>Playing against the AI or with 2 players on one device sends nothing to our server.</p>
+
+  <h3>Online mode</h3>
+  <p>In online mode, the game connects to our realtime server (Supabase, London, UK) to find an opponent and pass moves between players. It sends:</p>
+  <ul>
+    <li>a random session ID, new every time you open the game;</li>
+    <li>the room code, the time you joined, and your moves;</li>
+    <li>your CrazyGames username, if you are logged in, so your opponent can see it. Guests play without a name.</li>
+  </ul>
+  <p>Like any internet connection, the server also sees your IP address. Opening an invite link joins the room right away.</p>
+  <p>The game has no chat, no accounts of its own and no in-game purchases. Your avatar is shown only on your own screen and is not sent to our server.</p>
+
+  <h3>Why we use this data</h3>
+  <p>Only to run the online matches you choose to play: finding an opponent, passing moves, and showing your opponent's name.</p>
+
+  <h3>How long we keep it</h3>
+  <p>We don't save usernames, moves or matches in a database. Online data exists only while you are in a room. Supabase may keep short-term technical logs under its own <a href="https://supabase.com/privacy">privacy policy</a>.</p>
+
+  <h3>Who else receives it</h3>
+  <ul>
+    <li><b>Your opponent</b> sees your username (if you are logged in) and your moves.</li>
+    <li><b>Supabase</b> runs our realtime server. Supabase is a US company, and its server for this game is in London, UK.</li>
+    <li><b>CrazyGames</b> runs the website, accounts and ads under its own privacy policy.</li>
+  </ul>
+  <p>We don't use this data for ads and don't sell or share it with anyone else.</p>
+
+  <h3>Saved on your device</h3>
+  <p>Your settings, language and stats are saved by CrazyGames and in your browser's local storage. You can clear them by clearing your browser's site data.</p>
+
+  <h3>Your rights</h3>
+  <p>You can ask what data we have about you, ask us to delete it, or object to its use. Write to <a href="mailto:alexander.markov.p@gmail.com">alexander.markov.p@gmail.com</a>. You can also complain to your local data protection authority.</p>
+
+  <h3>Changes</h3>
+  <p>If the game starts sending different data, we will update this page and the date above.</p>
+
+  <h2 id="licenses">Licenses</h2>
+  <p>Online play uses the open-source <a href="https://github.com/supabase/supabase-js">Supabase JavaScript library</a> (<code>vendor/supabase.min.js</code>). Its copyright notices and license texts are below and in the file <a href="vendor/THIRD_PARTY_LICENSES.txt">THIRD_PARTY_LICENSES.txt</a>, which is also included with the game.</p>
+  <pre id="licenseText">Loading… If the text does not appear, open THIRD_PARTY_LICENSES.txt using the link above.</pre>
+</main>
+<script>
+  fetch('vendor/THIRD_PARTY_LICENSES.txt')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { document.getElementById('licenseText').textContent = t; })
+    .catch(() => {});
+</script>
+</body>
+</html>
